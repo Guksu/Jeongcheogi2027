@@ -75,6 +75,8 @@ describe('학습 기록 저장', () => {
       wrongIds: ['b', 'c'],
       confusedCardIds: [],
       readConceptIds: ['cpt-1'],
+      conceptReviews: { 'cpt-1': { stage: 1, dueOn: '2027-01-04', reviewedOn: '2027-01-01' } },
+      roadmapDoneOn: { 1: '2027-01-01' },
     }
     saveProgress(progress, store)
     expect(loadProgress(store)).toEqual(progress)
@@ -87,7 +89,53 @@ describe('학습 기록 저장', () => {
       wrongIds: [],
       confusedCardIds: [],
       readConceptIds: [],
+      conceptReviews: {},
+      roadmapDoneOn: {},
     })
+  })
+
+  it('복습 상태에 손상된 값이 섞여 있으면 그것만 버린다', () => {
+    const good = { stage: 0, dueOn: '2027-01-02', reviewedOn: '' }
+    const finished = { stage: 4, dueOn: '', reviewedOn: '2027-01-01' }
+    const conceptReviews = {
+      good,
+      finished,
+      // 마지막으로 되살린 날짜만 이상하면 그 칸만 비운다
+      oddReviewedOn: { ...good, reviewedOn: 3 },
+      text: '글',
+      empty: null,
+      list: [],
+      negative: { ...good, stage: -1 },
+      fraction: { ...good, stage: 0.5 },
+      textStage: { ...good, stage: '0' },
+      noDue: { stage: 0, reviewedOn: '' },
+      oddDue: { ...good, dueOn: '2027/01/02' },
+    }
+    const store = fakeStore({ [`${STORAGE_PREFIX}progress`]: JSON.stringify({ conceptReviews }) })
+    expect(loadProgress(store).conceptReviews).toEqual({ good, finished, oddReviewedOn: good })
+  })
+
+  it('끝낸 날에 손상된 값이 섞여 있으면 그것만 버린다', () => {
+    const roadmapDoneOn = {
+      1: '2027-01-01',
+      12: '2027-01-12',
+      0: '2027-01-01',
+      '03': '2027-01-01',
+      첫날: '2027-01-01',
+      4: '어제',
+      5: 20270101,
+      6: null,
+    }
+    const store = fakeStore({ [`${STORAGE_PREFIX}progress`]: JSON.stringify({ roadmapDoneOn }) })
+    expect(loadProgress(store).roadmapDoneOn).toEqual({ 1: '2027-01-01', 12: '2027-01-12' })
+  })
+
+  it('두 칸이 객체가 아니면 빈 기록으로 본다', () => {
+    for (const value of [null, 1, '글', ['a']]) {
+      const stored = { bookmarks: ['a'], conceptReviews: value, roadmapDoneOn: value }
+      const store = fakeStore({ [`${STORAGE_PREFIX}progress`]: JSON.stringify(stored) })
+      expect(loadProgress(store)).toEqual({ ...EMPTY_PROGRESS, bookmarks: ['a'] })
+    }
   })
 
   it('기록을 지워도 임포트한 문제는 남는다', () => {

@@ -262,6 +262,8 @@ describe('pruneProgress', () => {
         wrongIds: ['gone', 'b', 'a'],
         confusedCardIds: ['b', 'constructor'],
         readConceptIds: ['cpt-1', 'gone'],
+        conceptReviews: { 'cpt-1': { stage: 2, dueOn: '2027-01-08', reviewedOn: '2027-01-01' } },
+        roadmapDoneOn: { 1: '2027-01-01' },
       }),
     )
     expect(pruneProgress(before, items)).toEqual({
@@ -269,6 +271,8 @@ describe('pruneProgress', () => {
       wrongIds: ['b', 'a'],
       confusedCardIds: ['b'],
       readConceptIds: ['cpt-1', 'gone'],
+      conceptReviews: { 'cpt-1': { stage: 2, dueOn: '2027-01-08', reviewedOn: '2027-01-01' } },
+      roadmapDoneOn: { 1: '2027-01-01' },
     })
   })
 
@@ -342,7 +346,12 @@ describe('buildBackup, serializeBackup', () => {
         bookmarks: all,
         wrongIds: all.slice(0, 2),
         confusedCardIds: all.slice(-2),
-        readConceptIds: ['cpt-1'],
+        readConceptIds: ['cpt-1', 'cpt-2'],
+        conceptReviews: {
+          'cpt-1': { stage: 2, dueOn: '2027-01-08', reviewedOn: '2027-01-01' },
+          'cpt-2': { stage: 4, dueOn: '', reviewedOn: '2027-01-01' },
+        },
+        roadmapDoneOn: { 1: '2026-12-31', 2: '2027-01-01' },
       },
       now,
     )
@@ -452,6 +461,32 @@ describe('parseBackup', () => {
       wrongIds: cleaned,
       confusedCardIds: cleaned,
       readConceptIds: cleaned,
+      conceptReviews: {},
+      roadmapDoneOn: {},
+    })
+  })
+
+  it('복습 상태와 끝낸 날에서 모양이 틀린 값만 뺀다', () => {
+    const good = { stage: 0, dueOn: '2027-01-02', reviewedOn: '' }
+    const result = read(
+      backupText({
+        progress: {
+          conceptReviews: { ok: good, bad: { stage: -1, dueOn: '2027-01-02' }, none: null },
+          roadmapDoneOn: { 1: '2027-01-01', 0: '2027-01-01', 2: '어제' },
+        },
+      }),
+    )
+    expect(result.backup.progress).toEqual(
+      progress({ conceptReviews: { ok: good }, roadmapDoneOn: { 1: '2027-01-01' } }),
+    )
+  })
+
+  it('로드맵이 생기기 전의 백업은 두 칸을 빈 기록으로 읽는다', () => {
+    const old = { bookmarks: ['a'], wrongIds: [], confusedCardIds: [], readConceptIds: ['cpt-1'] }
+    expect(read(backupText({ progress: old })).backup.progress).toEqual({
+      ...old,
+      conceptReviews: {},
+      roadmapDoneOn: {},
     })
   })
 

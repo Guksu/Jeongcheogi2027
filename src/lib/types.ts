@@ -167,4 +167,27 @@ export interface ExamConfig {
     durationMinutes: number
     passPercent: number
   }
+  roadmap: RoadmapConfig
+}
+
+/** 하루 공부 로드맵의 숫자들. 규칙은 src/lib/roadmap.ts */
+export interface RoadmapConfig {
+  /** 날마다 조금씩 넣는 과목의 id (그 밖의 과목은 '이론'으로 묶어 순서대로 읽는다) */
+  dailySubject: string
+  /** 배우는 날에 읽는 이론 개념 수 */
+  theoryPerDay: number
+  /** 배우는 날에 읽는 dailySubject 개념 수 */
+  dailyPerDay: number
+  /** 이 숫자의 배수인 날은 새 개념 없이 정리하는 날 */
+  recapEvery: number
+  /** 복습 간격(일). 읽은 뒤 첫 복습까지, 그다음 복습까지 … 순서대로 */
+  reviewGapsDays: number[]
+  /** 하루에 되살리는 개념 수의 위 한계 */
+  maxReviewsPerDay: number
+  /** 배우는 날의 마무리 문제 수 */
+  quizSize: number
+  /** 정리하는 날의 문제 수 */
+  recapQuizSize: number
+  /** 걸리는 시간 어림(분): 되살리기 하나, 새 개념 하나, 문제 하나 */
+  minutesPer: { review: number; concept: number; question: number }
 }

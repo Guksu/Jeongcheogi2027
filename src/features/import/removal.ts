@@ -1,7 +1,8 @@
 import type { Progress } from '../../lib/storage'
 import type { StudyItem } from '../../lib/types'
 
-type ProgressList = keyof Progress
+/** 학습 기록 가운데 문제 id를 담은 목록 */
+type ProgressList = 'bookmarks' | 'wrongIds' | 'confusedCardIds'
 
 /** 방금 지운 문제 하나. 되돌릴 때 제자리에 넣을 수 있게 위치를 함께 둔다 */
 export interface Removal {

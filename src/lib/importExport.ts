@@ -1,5 +1,5 @@
 import { itemsOfType, mergeItems, type MergeMode } from './questionBank'
-import type { Progress } from './storage'
+import { doneOnMap, reviewMap, type Progress } from './storage'
 import type { ExamConfig, ItemType, StudyItem } from './types'
 import { validateItems, validateJsonText, type ValidationError } from './validate'
 
@@ -160,7 +160,7 @@ export function removeImportedItems(importedItems: StudyItem[], ids: string[]): 
 /**
  * 학습 기록에서 지금 없는 문제의 id를 지운다 (문제를 지운 뒤 그 문제의 기록도 함께 지우려고 쓴다).
  * items는 지운 뒤에 남은 전체 문제(기본 + 추가)다. 문제 id를 담은 세 목록은 items에 있는 id만 남기고 순서는 유지한다.
- * readConceptIds는 문제가 아니라 개념의 id라서 건드리지 않는다.
+ * readConceptIds·conceptReviews(개념 id)와 roadmapDoneOn(날 번호)은 문제의 기록이 아니라서 건드리지 않는다.
  * 달라질 것이 없으면 받은 progress를 같은 참조로 돌려준다.
  */
 export function pruneProgress(progress: Progress, items: StudyItem[]): Progress {
@@ -171,6 +171,8 @@ export function pruneProgress(progress: Progress, items: StudyItem[]): Progress 
     wrongIds: keepKnown(progress.wrongIds),
     confusedCardIds: keepKnown(progress.confusedCardIds),
     readConceptIds: progress.readConceptIds,
+    conceptReviews: progress.conceptReviews,
+    roadmapDoneOn: progress.roadmapDoneOn,
   }
   const unchanged =
     pruned.bookmarks.length === progress.bookmarks.length &&
@@ -244,7 +246,8 @@ function fail(message: string): BackupParseResult {
  * - importedItems가 배열이 아님
  * ok: true일 때
  * - importedItems는 validateItems로 검사해 통과한 것만 backup.importedItems에 담고, 걸린 내용은 droppedItems에 담는다.
- * - progress의 세 목록은 문자열만 남기고 겹치는 값은 하나로 줄인다(첫 번째 것을 남김). 목록이 없거나 배열이 아니면 빈 목록.
+ * - progress의 id 목록은 문자열만 남기고 겹치는 값은 하나로 줄인다(첫 번째 것을 남김). 목록이 없거나 배열이 아니면 빈 목록.
+ *   conceptReviews와 roadmapDoneOn은 모양이 맞는 값만 남긴다(storage의 reviewMap, doneOnMap). 없으면 빈 객체.
  *   progress 자체가 없어도 실패가 아니라 빈 기록으로 본다.
  * - exportedAt이 문자열이 아니면 빈 문자열로 둔다.
  * - backup에는 위에 정의한 필드만 담는다(파일에 다른 필드가 있어도 옮기지 않는다).
@@ -290,6 +293,9 @@ export function parseBackup(text: string, config: ExamConfig): BackupParseResult
         confusedCardIds: uniqueStrings(progress.confusedCardIds),
         // 개념 탭이 생기기 전의 백업에는 이 칸이 없다. 그때는 빈 목록이 된다
         readConceptIds: uniqueStrings(progress.readConceptIds),
+        // 로드맵이 생기기 전의 백업에는 아래 두 칸이 없다. 그때는 빈 기록이 된다
+        conceptReviews: reviewMap(progress.conceptReviews),
+        roadmapDoneOn: doneOnMap(progress.roadmapDoneOn),
       },
     },
     droppedItems: errors,

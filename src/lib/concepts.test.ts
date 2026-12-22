@@ -56,6 +56,17 @@ const config: ExamConfig = freeze({
     minQuestionsForVerdict: 1,
   },
   practical: { subjectName: '실기', durationMinutes: 1, passPercent: 60 },
+  roadmap: {
+    dailySubject: 's2',
+    theoryPerDay: 1,
+    dailyPerDay: 1,
+    recapEvery: 3,
+    reviewGapsDays: [1],
+    maxReviewsPerDay: 1,
+    quizSize: 1,
+    recapQuizSize: 1,
+    minutesPer: { review: 1, concept: 1, question: 1 },
+  },
 })
 
 function step(overrides: Partial<ConceptStep> = {}): ConceptStep {
