@@ -40,6 +40,13 @@ describe('임포트한 문제 저장', () => {
     expect(loadImportedItems(store)).toEqual([])
   })
 
+  it('문제 모양이 아닌 것이 섞여 있으면 그것만 버린다', () => {
+    const good = builtinItems[0]
+    const stored = [null, 3, '글', [], { id: 7, type: 'card' }, { id: 'x', type: '모름' }, good]
+    const store = fakeStore({ [`${STORAGE_PREFIX}importedItems`]: JSON.stringify(stored) })
+    expect(loadImportedItems(store)).toEqual([good])
+  })
+
   it('지우면 빈 배열이 된다', () => {
     const store = fakeStore()
     saveImportedItems(builtinItems.slice(0, 1), store)

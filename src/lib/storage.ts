@@ -53,10 +53,19 @@ function stringList(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []
 }
 
+const ITEM_TYPES = ['written', 'code', 'card']
+
+function looksLikeItem(value: unknown): value is StudyItem {
+  if (typeof value !== 'object' || value === null) return false
+  const item = value as { id?: unknown; type?: unknown }
+  return typeof item.id === 'string' && ITEM_TYPES.includes(item.type as string)
+}
+
 /** 임포트 탭으로 넣은 문제 */
 export function loadImportedItems(store: KeyValueStore = defaultStore()): StudyItem[] {
   const value = readJson<unknown>(store, KEY_IMPORTED, [])
-  return Array.isArray(value) ? (value as StudyItem[]) : []
+  // 저장된 값이 손상돼 문제 모양이 아닌 것이 섞여 있으면 그것만 버린다 (화면이 통째로 멈추지 않게)
+  return Array.isArray(value) ? value.filter(looksLikeItem) : []
 }
 
 export function saveImportedItems(
