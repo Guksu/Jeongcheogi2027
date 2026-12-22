@@ -8,16 +8,21 @@ export function formatMonthDay(key: string): string {
   return `${Number(month)}월 ${Number(day)}일`
 }
 
-/** "약 60분 · 복습 9개, 개념 3개, 문제 8개". 없는 묶음은 뺀다 */
+/** "18일째 · 복습 12 · 개념 3 · 문제 8 · 약 61분". 없는 묶음은 뺀다 */
 export function planSummary(plan: DayPlan, minutes: number): string {
-  const parts = [
+  const counts = [
     { name: '복습', count: plan.reviewIds.length },
     { name: '개념', count: plan.newIds.length },
     { name: '문제', count: plan.quiz.length },
   ]
     .filter((part) => part.count > 0)
-    .map((part) => `${part.name} ${part.count}개`)
-  return parts.length > 0 ? `약 ${minutes}분 · ${parts.join(', ')}` : ''
+    .map((part) => `${part.name} ${part.count}`)
+  return [
+    `${plan.day.day}일째`,
+    ...(plan.day.kind === 'recap' ? ['정리하는 날'] : []),
+    ...counts,
+    ...(minutes > 0 ? [`약 ${minutes}분`] : []),
+  ].join(' · ')
 }
 
 /** done: 끝낸 날 / now: 지금 할 차례 / left: 남은 날 */

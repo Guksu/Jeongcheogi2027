@@ -1,8 +1,9 @@
 import { examConfig } from '../../lib/examConfig'
-import { addDays, dueReviewIds, planDay, reviewedTodayCount } from '../../lib/roadmap'
+import { addDays, dueReviewIds, planDay } from '../../lib/roadmap'
 import type { DayPlan, RoadmapDay, RoadmapStatus } from '../../lib/roadmap'
 import type { Progress } from '../../lib/storage'
 import type { Concept, StudyItem } from '../../lib/types'
+import { ExamNextCard } from './ExamNextCard'
 import { TodayAllDone } from './TodayAllDone'
 import { TodayFinished } from './TodayFinished'
 import { TodayPlan } from './TodayPlan'
@@ -51,36 +52,26 @@ export function TodayScreen({
   onShowExam,
 }: TodayScreenProps) {
   const { current } = status
-  const aside = (
-    <TodaySide
-      days={days}
-      progress={progress}
-      status={status}
-      nowLabel={nowLabel}
-      today={today}
-      onShowExam={onShowExam}
-    />
-  )
+  const shared = {
+    aside: <TodaySide days={days} progress={progress} status={status} nowLabel={nowLabel} />,
+    examChip: <ExamNextCard today={today} onShow={onShowExam} />,
+    focusOnMount,
+    onReview,
+  }
 
   if (current === null || (status.finishedToday && !isExtra)) {
-    const review = {
-      reviewIds: dueReviewIds(concepts, progress, examConfig, today),
-      reviewedToday: reviewedTodayCount(progress, today),
-      onReview,
-    }
+    const reviewIds = dueReviewIds(concepts, progress, examConfig, today)
     if (current === null) {
-      return (
-        <TodayAllDone total={status.total} aside={aside} focusOnMount={focusOnMount} {...review} />
-      )
+      return <TodayAllDone total={status.total} reviewIds={reviewIds} {...shared} />
     }
     return (
       <TodayFinished
+        // 날은 앞에서부터 차례로 끝내므로 다음 날의 바로 앞이 오늘 끝낸 날이다
+        finishedDay={current.day - 1}
         tomorrow={planDay(current, days, concepts, items, progress, examConfig, addDays(today, 1))}
-        concepts={concepts}
-        aside={aside}
-        focusOnMount={focusOnMount}
+        reviewIds={reviewIds}
         onExtra={onExtra}
-        {...review}
+        {...shared}
       />
     )
   }
@@ -98,12 +89,10 @@ export function TodayScreen({
         plan.reviewedToday === 0 &&
         plan.unreadIds.length === plan.newIds.length
       }
-      aside={aside}
-      focusOnMount={focusOnMount}
       onOpen={onOpen}
-      onReview={onReview}
       onQuiz={onQuiz}
       onComplete={onComplete}
+      {...shared}
     />
   )
 }

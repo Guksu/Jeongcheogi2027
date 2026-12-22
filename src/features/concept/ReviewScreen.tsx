@@ -12,6 +12,8 @@ export interface ReviewScreenProps {
   concepts: Concept[]
   /** 개념 하나를 떠올린 결과. 부르면 바로 학습 기록에 적힌다 */
   onRate: (conceptId: string, rating: ReviewRating) => void
+  /** 그 개념을 rating으로 표시하면 며칠 뒤에 다시 나오는지. 더 나오지 않으면 null */
+  gapDays: (conceptId: string, rating: ReviewRating) => number | null
   /** 다 끝냈거나 도중에 그만둘 때 (오늘 공부로 돌아간다) */
   onExit: () => void
 }
@@ -20,7 +22,7 @@ export interface ReviewScreenProps {
 const DOUBLE_PRESS_MS = 400
 
 /** 복습: 전에 읽은 개념을 제목만 보고 떠올린 뒤 스스로 표시하는 화면 */
-export function ReviewScreen({ concepts, onRate, onExit }: ReviewScreenProps) {
+export function ReviewScreen({ concepts, onRate, gapDays, onExit }: ReviewScreenProps) {
   useImmersive(true)
   const [ratings, setRatings] = useState<ReviewRating[]>([])
   const [answerOpen, setAnswerOpen] = useState(false)
@@ -62,6 +64,7 @@ export function ReviewScreen({ concepts, onRate, onExit }: ReviewScreenProps) {
         key={concept.id}
         concept={concept}
         answerOpen={answerOpen}
+        gapDays={(rating) => gapDays(concept.id, rating)}
         onOpenAnswer={() => change(() => setAnswerOpen(true))}
         onRate={(rating) =>
           change(() => {

@@ -3,16 +3,18 @@ import { BottomBar } from '../../components/BottomBar'
 import { Button } from '../../components/Button'
 import { Columns } from '../../components/Columns'
 import { PageHeader } from '../../components/PageHeader'
+import { Surface } from '../../components/Surface'
+import { TodayDoneTitle } from './TodayDoneTitle'
 import { TodayReviewTask } from './TodayReviewTask'
-import { TodayTask } from './TodayTask'
 import { useArrivalTitle } from './useArrivalTitle'
 
 interface TodayAllDoneProps {
   /** 로드맵의 전체 날 수 */
   total: number
   reviewIds: string[]
-  reviewedToday: number
   aside: ReactNode
+  /** 제목 오른쪽 끝의 시험 일정 칩 */
+  examChip: ReactNode
   focusOnMount: boolean
   onReview: (ids: string[]) => void
 }
@@ -21,50 +23,37 @@ interface TodayAllDoneProps {
 export function TodayAllDone({
   total,
   reviewIds,
-  reviewedToday,
   aside,
+  examChip,
   focusOnMount,
   onReview,
 }: TodayAllDoneProps) {
   const titleRef = useArrivalTitle(focusOnMount)
-  const hasReview = reviewIds.length > 0
 
   return (
-    <>
-      <Columns aside={aside}>
-        <PageHeader
-          title={`${total}일 공부를 모두 끝냈어요`}
-          subtitle="축하해요. 모든 개념을 한 번씩 읽었어요."
-          titleRef={titleRef}
-        />
-        <div className="grid grid-cols-1 gap-3">
-          <TodayReviewTask left={reviewIds.length} done={reviewedToday}>
-            {hasReview && (
-              <Button
-                variant="primary"
-                className="mt-4 min-w-40 max-lg:hidden"
-                onClick={() => onReview(reviewIds)}
-              >
-                복습하기
-              </Button>
-            )}
-          </TodayReviewTask>
-          <TodayTask title="이제 할 것">
-            <p className="text-ink-sub">
-              다시 읽고 싶은 개념은 ‘전체 개념’에 있어요. 실력은 필기 CBT 탭의 모의고사로 확인해요.
-            </p>
-          </TodayTask>
-        </div>
-      </Columns>
-      {hasReview && (
-        <div className="lg:hidden">
+    <Columns aside={aside} asideNarrow="hide">
+      <PageHeader
+        title={<TodayDoneTitle>{total}일 완주</TodayDoneTitle>}
+        subtitle="다시 읽을 개념은 전체 개념에, 실력 확인은 필기 CBT에 있어요."
+        action={examChip}
+        titleRef={titleRef}
+      />
+      {reviewIds.length > 0 && (
+        <>
+          <Surface className="py-2! lg:py-3!">
+            <TodayReviewTask left={reviewIds.length} />
+          </Surface>
           <BottomBar>
-            <Button variant="primary" className="w-full" onClick={() => onReview(reviewIds)}>
+            <Button
+              variant="primary"
+              className="w-full lg:w-auto lg:min-w-40"
+              onClick={() => onReview(reviewIds)}
+            >
               복습하기
             </Button>
           </BottomBar>
-        </div>
+        </>
       )}
-    </>
+    </Columns>
   )
 }

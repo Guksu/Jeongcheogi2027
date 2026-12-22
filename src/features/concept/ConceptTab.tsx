@@ -10,6 +10,7 @@ import {
   buildRoadmap,
   completeDay,
   markConceptRead,
+  nextReviewGapDays,
   rateReview,
   roadmapStatus,
 } from '../../lib/roadmap'
@@ -161,6 +162,7 @@ export function ConceptTab() {
           onRate={(id, rating) =>
             updateProgress((latest) => rateReview(latest, id, rating, examConfig, today))
           }
+          gapDays={(id, rating) => nextReviewGapDays(progress, id, rating, examConfig)}
           onExit={() => close('other')}
         />
       )

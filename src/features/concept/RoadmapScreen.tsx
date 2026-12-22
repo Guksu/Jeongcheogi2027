@@ -24,7 +24,7 @@ interface RoadmapScreenProps {
   returnToId: string | null
 }
 
-/** 로드맵 전체. 지금 하는 주만 펼쳐 두고 나머지는 접어 둔다 */
+/** 로드맵 전체. 지금 하는 주만 펼쳐 두고, 펼친 주에서도 고른 하루의 내용만 보여 준다 */
 export function RoadmapScreen({
   days,
   status,
@@ -37,7 +37,7 @@ export function RoadmapScreen({
   returnToId,
 }: RoadmapScreenProps) {
   const titleRef = useRef<HTMLHeadingElement>(null)
-  const listRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLOListElement>(null)
   const returnToIdAtMount = useRef(returnToId)
 
   // 읽던 줄로 돌아간다. 그 줄이 접혀 있거나 길잡이로 들어왔으면 제목으로 간다
@@ -64,28 +64,27 @@ export function RoadmapScreen({
 
   return (
     <Columns aside={summary} asideNarrow="hide">
-      <PageHeader
-        title="로드맵"
-        subtitle="하루치를 끝내면 다음 날로 넘어가요. 쉬어도 순서는 그대로예요."
-        titleRef={titleRef}
-      />
+      <PageHeader title="로드맵" titleRef={titleRef} />
       {/* 넓은 화면에서는 같은 요약이 오른쪽 칸에 보인다 */}
-      <div className="mb-8 lg:hidden">{summary}</div>
-      <div ref={listRef} className="grid grid-cols-1 gap-3">
-        {groupByWeek(days).map((week) => (
-          <RoadmapWeekSection
-            key={week.week}
-            week={week}
-            concepts={concepts}
-            progress={progress}
-            status={status}
-            nowLabel={nowLabel}
-            open={openWeeks.includes(week.week)}
-            onToggle={() => onToggleWeek(week.week)}
-            onOpen={onOpen}
-          />
-        ))}
-      </div>
+      <div className="mb-3 lg:hidden">{summary}</div>
+      <Surface className="py-2! lg:py-3!">
+        <ol ref={listRef} className="divide-y divide-line">
+          {groupByWeek(days).map((week) => (
+            <RoadmapWeekSection
+              key={week.week}
+              week={week}
+              concepts={concepts}
+              progress={progress}
+              status={status}
+              nowLabel={nowLabel}
+              open={openWeeks.includes(week.week)}
+              onToggle={() => onToggleWeek(week.week)}
+              onOpen={onOpen}
+              returnToId={returnToId}
+            />
+          ))}
+        </ol>
+      </Surface>
     </Columns>
   )
 }
