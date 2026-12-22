@@ -7084,6 +7084,10 @@
           {
             "term": "<code>do while</code>",
             "meaning": "먼저 한 번 실행하고 나서 조건을 봐요. 그래서 적어도 한 번은 실행돼요."
+          },
+          {
+            "term": "<code>while (1)</code>",
+            "meaning": "C에서 1은 참이라 <code>break</code>를 만나야 끝나요."
           }
         ]
       },
@@ -7093,6 +7097,27 @@
         "body": [
           "Python의 <code>for i in range(3)</code>은 <code>i</code>가 0, 1, 2일 때 돌아요. <code>range</code>의 끝 숫자는 넣지 않아요.",
           "<code>range(a, b)</code>는 <code>a</code>부터 <code>b</code> 바로 앞까지의 정수예요. <code>range(1, 4)</code>는 1, 2, 3이에요."
+        ]
+      },
+      {
+        "kind": "how",
+        "title": "range의 셋째 숫자는 간격이에요",
+        "body": [
+          "Python의 <code>range(시작, 끝, 간격)</code>은 간격만큼 건너뛰며 세요. 이때도 끝 숫자는 넣지 않아요."
+        ],
+        "items": [
+          {
+            "term": "<code>range(2, 9, 3)</code>",
+            "meaning": "2부터 3씩 커져서 2, 5, 8이에요."
+          },
+          {
+            "term": "<code>range(8, 2, -2)</code>",
+            "meaning": "간격이 음수면 거꾸로 세요. 8, 6, 4이고 끝 숫자 2는 빠져요."
+          },
+          {
+            "term": "<code>range(3, 3, 2)</code>",
+            "meaning": "시작과 끝이 같아 셀 숫자가 없어요. 반복문이 한 바퀴도 돌지 않아요."
+          }
         ]
       },
       {
@@ -7323,8 +7348,42 @@
             "meaning": "Java에서 정수 네 칸짜리 배열을 새로 만들어요. 처음 값은 모두 0이에요."
           },
           {
+            "term": "<code>int c[3] = {0};</code>",
+            "meaning": "C에서 적지 않은 칸은 0으로 채워요. 그래서 세 칸이 모두 0이에요."
+          },
+          {
             "term": "2차원 배열",
-            "meaning": "표처럼 가로줄(행)과 세로줄(열)이 있는 배열이에요. <code>m[1][0]</code>은 두 번째 행의 첫 번째 칸이에요."
+            "meaning": "표처럼 가로줄(행)과 세로줄(열)이 있는 배열이에요. <code>m[1][0]</code>은 두 번째 행의 첫 번째 칸이에요. <code>{{1, 2}, {3}}</code>처럼 쓰면 안쪽 중괄호 하나가 한 행이에요. Java의 <code>for (int[] r : m)</code>은 한 행씩 <code>r</code>에 꺼내요."
+          }
+        ]
+      },
+      {
+        "kind": "how",
+        "title": "C 문자열 끝에는 \\0이 있어요",
+        "body": [
+          "C의 문자열은 글자(<code>char</code>)를 담은 배열이에요. 큰따옴표로 만들면 끝을 알리는 <b>널 문자</b> <code>\\0</code>이 저절로 붙어요. 그래서 MINT는 네 글자지만 다섯 칸이에요.",
+          "<code>%s</code>는 <code>\\0</code> 앞까지만 출력해요. 아래는 N을 <code>\\0</code>으로 바꿔 <code>MI T</code>를 출력해요. <code>s[3]</code>의 T는 지워지지 않았어요."
+        ],
+        "code": "char s[] = \"MINT\";\ns[2] = '\\0';\nprintf(\"%s %c\", s, s[3]);"
+      },
+      {
+        "kind": "kinds",
+        "title": "Java 문자열도 0번부터 세요",
+        "body": [
+          "Java의 문자열도 칸 번호가 0부터예요. <code>String s = \"orange\";</code>로 살펴봐요."
+        ],
+        "items": [
+          {
+            "term": "<code>s.length()</code>",
+            "meaning": "글자 수인 6이에요. 배열의 <code>a.length</code>와 달리 괄호를 붙여요."
+          },
+          {
+            "term": "<code>s.charAt(2)</code>",
+            "meaning": "2번 칸의 글자 하나인 a예요."
+          },
+          {
+            "term": "<code>s.substring(1, 4)</code>",
+            "meaning": "1번 칸부터 4번 칸 바로 앞까지 잘라요. 세 글자 ran이에요."
           }
         ]
       },
@@ -7433,6 +7492,15 @@
           "C에서 정수를 넘기면 값이 복사돼요. 함수 안에서 <code>x = 10;</code>으로 바꾸어도 밖에 있는 원래 변수는 그대로예요. 이렇게 값을 복사해 넘기는 방식이 <b>값에 의한 호출</b>이에요.",
           "원래 변수를 바꾸려면 그 변수의 위치(주소)를 넘겨야 해요."
         ]
+      },
+      {
+        "kind": "how",
+        "title": "Java 배열은 넘기면 함께 바뀌어요",
+        "body": [
+          "Java의 메서드(클래스 안의 함수)에 배열을 넘기면 복사본이 아니라 같은 배열을 가리켜요. 정수 같은 기본형은 값이 복사돼요.",
+          "<code>a</code>가 <code>{10, 20}</code>, <code>k</code>가 5일 때 <code>up(a, k)</code>를 부르면 <code>a[1]</code>은 70이 되고 <code>k</code>는 그대로 5예요."
+        ],
+        "code": "static void up(int[] p, int n) {\n    p[1] = 70;\n    n = 70;\n}"
       },
       {
         "kind": "example",
@@ -7826,6 +7894,24 @@
         }
       },
       {
+        "kind": "how",
+        "title": "포인터로 구조체를 줄줄이 이어요",
+        "body": [
+          "C에서 같은 구조체를 가리키는 포인터를 멤버로 두고 줄줄이 이은 것이 <b>연결 리스트</b>예요.",
+          "<code>NULL</code>은 가리키는 것이 없다는 뜻이라 끝을 나타내요. 아래에서는 <code>a</code> 다음이 <code>b</code>예요."
+        ],
+        "code": "struct Item {\n    int x;\n    struct Item *next;\n};\nstruct Item b = {9, NULL};\nstruct Item a = {4, &b};"
+      },
+      {
+        "kind": "how",
+        "title": "p = p->next로 다음 묶음에 가요",
+        "body": [
+          "<code>p = p->next;</code>는 <code>p</code>가 다음 묶음을 가리키게 하는 줄이에요. 앞의 <code>a</code>에서 출발해 봐요.",
+          "4를 찍고 <code>b</code>로 가서 9를 찍어요. <code>b</code>의 <code>next</code>가 <code>NULL</code>이라 멈춰요. 출력은 4 9예요."
+        ],
+        "code": "struct Item *p = &a;\nwhile (p != NULL) {\n    printf(\"%d \", p->x);\n    p = p->next;\n}"
+      },
+      {
         "kind": "example",
         "title": "구조체는 명함 한 장이에요",
         "body": [
@@ -8041,6 +8127,31 @@
         ]
       },
       {
+        "kind": "how",
+        "title": "Python의 self는 이 객체예요",
+        "body": [
+          "Python 메서드는 첫 매개변수로 <code>self</code>를 적어요. 지금 이 객체 자신을 뜻하고, 부를 때는 넘기지 않아요.",
+          "<code>c = Cup(300)</code>으로 만들고 <code>c.drink(50)</code>을 부르면, 점 앞의 <code>c</code>가 <code>self</code>, 50이 <code>n</code>이 되어 <code>c.ml</code>은 250이 돼요."
+        ],
+        "code": "class Cup:\n    def __init__(self, ml):\n        self.ml = ml\n    def drink(self, n):\n        self.ml -= n"
+      },
+      {
+        "kind": "compare",
+        "title": "클래스 변수는 모두 함께 써요",
+        "body": [],
+        "items": [
+          {
+            "term": "클래스 변수",
+            "meaning": "Python에서 클래스 바로 아래에 만든 변수예요. 모든 객체가 하나를 함께 써요. <code>Cup(300)</code>과 <code>Cup(200)</code>을 만들면 <code>Cup.total</code>은 500이에요."
+          },
+          {
+            "term": "인스턴스 변수",
+            "meaning": "<code>self.ml = ml</code>처럼 <code>self</code>를 붙여 값을 넣은 변수예요. 객체마다 따로 있어요."
+          }
+        ],
+        "code": "class Cup:\n    total = 0\n    def __init__(self, ml):\n        self.ml = ml\n        Cup.total += ml"
+      },
+      {
         "kind": "example",
         "title": "붕어빵 틀과 붕어빵이에요",
         "body": [
@@ -8095,7 +8206,7 @@
           },
           {
             "term": "오버로딩(Overloading)",
-            "meaning": "한 클래스 안에서 이름은 같고 매개변수의 종류나 개수가 다른 메서드를 여러 개 만들어요."
+            "meaning": "한 클래스 안에서 이름은 같고 매개변수의 종류나 개수가 다른 메서드를 여러 개 만들어요. 부를 때 넘긴 값의 종류와 개수에 맞는 것이 실행돼요."
           }
         ]
       },
@@ -8128,6 +8239,32 @@
           "<code>x</code>의 자료형이 <code>Animal</code>이므로 <code>x.legs</code>는 4예요.",
           "메서드 안에 적힌 필드는 그 메서드가 적힌 클래스의 필드예요. 부모의 메서드 안에 적힌 <code>legs</code>는 실제 객체가 <code>Cat</code>이어도 부모의 4예요."
         ]
+      },
+      {
+        "kind": "how",
+        "title": "부모 생성자가 먼저 실행돼요",
+        "body": [
+          "Java에서 자식 객체를 만들면 부모 생성자가 끝난 뒤에 자식 생성자가 실행돼요. 부모가 P, 자식이 D를 출력하면 PD가 나와요."
+        ],
+        "items": [
+          {
+            "term": "<code>super(...)</code>가 없을 때",
+            "meaning": "부모의 생성자 가운데 받는 값이 없는 것(기본 생성자)이 저절로 불려요."
+          },
+          {
+            "term": "<code>super(7)</code>이 있을 때",
+            "meaning": "부모의 생성자 가운데 정수 하나를 받는 것을 골라 불러요. 자식 생성자의 첫 줄에 적어요."
+          }
+        ]
+      },
+      {
+        "kind": "how",
+        "title": "추상 메서드는 자식이 채워요",
+        "body": [
+          "Java에서 <code>abstract</code>가 붙은 메서드는 내용이 없어서 자식이 채워요. 내용이 있는 메서드는 그대로 물려받아요.",
+          "<code>Toy t = new Car();</code>라면 <code>t.play(1)</code>은 6, <code>t.rest(3)</code>은 30이에요."
+        ],
+        "code": "abstract class Toy {\n    abstract int play(int x);\n    int rest(int x) { return x * 10; }\n}\nclass Car extends Toy {\n    int play(int x) { return x + 5; }\n}"
       },
       {
         "kind": "example",
@@ -8301,6 +8438,10 @@
           {
             "term": "<code>append</code>",
             "meaning": "리스트 맨 뒤에 값을 하나 더해요. 예: <code>a.append(60)</code>"
+          },
+          {
+            "term": "<code>20 in a</code>",
+            "meaning": "20이 리스트에 들어 있는지 물어요. 들어 있으니 <code>True</code>(참)예요."
           }
         ]
       },
@@ -8337,6 +8478,10 @@
           {
             "term": "<code>a[::-1]</code>",
             "meaning": "뒤에서부터 골라 <code>[50, 40, 30, 20, 10]</code>이 돼요."
+          },
+          {
+            "term": "<code>a[3::-2]</code>",
+            "meaning": "간격이 음수면 시작 칸에서 앞쪽으로 가요. 끝을 비우면 맨 앞까지예요. <code>[40, 20]</code>이에요."
           }
         ],
         "note": {
@@ -8350,6 +8495,40 @@
         "body": [
           "<code>b = a[1:3]</code>이라고 한 뒤 <code>b[0] = 9</code>로 바꾸어도 <code>a</code>는 그대로예요. 잘라 낸 결과가 새 리스트이기 때문이에요.",
           "잘라 낸 리스트의 칸 번호도 다시 0부터 세요."
+        ]
+      },
+      {
+        "kind": "how",
+        "title": "반복문을 넣어 리스트를 만들어요",
+        "body": [
+          "Python에서는 대괄호 안에 반복문을 적어 리스트를 한 줄로 만들 수 있어요. 이것이 <b>리스트 컴프리헨션</b>이에요. <code>a = [1, 2, 3, 4]</code>로 살펴봐요."
+        ],
+        "items": [
+          {
+            "term": "<code>[x + 5 for x in a]</code>",
+            "meaning": "값을 하나씩 <code>x</code>에 꺼내 5를 더한 값을 모아요. <code>[6, 7, 8, 9]</code>예요."
+          },
+          {
+            "term": "<code>[x + 5 for x in a if x > 2]</code>",
+            "meaning": "맨 뒤의 <code>if</code>에 맞는 값만 써요. 3과 4만 골라 <code>[8, 9]</code>예요."
+          }
+        ]
+      },
+      {
+        "kind": "compare",
+        "title": "if와 for가 놓인 자리를 봐요",
+        "body": [
+          "Python 리스트 컴프리헨션은 <code>if</code>가 앞에 올 수도, <code>for</code>가 둘일 수도 있어요. <code>a = [1, 2, 3, 4]</code>예요."
+        ],
+        "items": [
+          {
+            "term": "<code>[x if x > 2 else 0 for x in a]</code>",
+            "meaning": "앞의 <code>if</code>는 고르지 않고 담을 값을 정해요. 개수가 그대로라 <code>[0, 0, 3, 4]</code>예요."
+          },
+          {
+            "term": "<code>[x * y for x in [1, 2] for y in [3, 5]]</code>",
+            "meaning": "앞의 <code>for</code>가 바깥 반복이에요. <code>[3, 5, 6, 10]</code>이에요."
+          }
         ]
       },
       {
@@ -8470,6 +8649,48 @@
           {
             "term": "<code>str(3)</code>",
             "meaning": "숫자 3을 글자 <code>\"3\"</code>으로 바꿔요. 숫자를 문자열에 이어 붙이려면 필요해요."
+          }
+        ]
+      },
+      {
+        "kind": "compare",
+        "title": "split은 자르고 join은 이어요",
+        "body": [
+          "Python에서 문자열과 리스트를 오갈 때 쓰는 메서드(점을 찍어 부르는 함수)예요."
+        ],
+        "items": [
+          {
+            "term": "<code>\"a,b,c\".split(\",\")</code>",
+            "meaning": "쉼표에서 잘라 리스트로 만들어요. <code>['a', 'b', 'c']</code>예요."
+          },
+          {
+            "term": "<code>\"-\".join([\"x\", \"y\"])</code>",
+            "meaning": "리스트의 문자열 사이에 <code>-</code>를 넣어 하나로 이어요. <code>x-y</code>예요."
+          }
+        ],
+        "note": {
+          "kind": "note",
+          "text": "<code>join</code>은 사이에 넣을 글자를 점 앞에, 리스트를 괄호 안에 적어요."
+        }
+      },
+      {
+        "kind": "kinds",
+        "title": "바꾸고 세고 묻는 메서드예요",
+        "body": [
+          "Python의 <code>s = \"banana\"</code>로 살펴봐요. 아래 메서드도 <code>s</code>를 고치지 않고 새 값을 돌려줘요."
+        ],
+        "items": [
+          {
+            "term": "<code>s.replace(\"a\", \"o\")</code>",
+            "meaning": "a를 모두 o로 바꾼 새 문자열 bonono를 돌려줘요."
+          },
+          {
+            "term": "<code>s.count(\"n\")</code>",
+            "meaning": "n이 몇 번 나오는지 세요. 2예요."
+          },
+          {
+            "term": "<code>s[0].isupper()</code>",
+            "meaning": "첫 글자가 대문자인지 물어요. b는 소문자라 <code>False</code>예요."
           }
         ]
       },
@@ -8685,6 +8906,24 @@
         "body": [
           "정수나 문자열은 만든 뒤 내용을 바꿀 수 없는 값이에요. 함수 안에서 <code>n = n + 1</code>을 해도 이름표만 새 값으로 옮겨 가므로, 바깥 변수는 바뀌지 않아요."
         ]
+      },
+      {
+        "kind": "how",
+        "title": "이름을 적어 값을 넘길 수 있어요",
+        "body": [
+          "Python에서는 <code>ice=6</code>처럼 이름을 적어 넘겨요. 건너뛴 <code>sugar</code>는 기본값 1이에요.",
+          "<code>return</code>에 값을 쉼표로 나열하면 튜플 하나로 돌아와요. 변수 하나로 받으면 <code>(3, 6)</code>이고, 둘로 받으면 나뉘어 <code>a</code>는 3, <code>b</code>는 6이에요."
+        ],
+        "code": "def tea(cup, sugar=1, ice=3):\n    return cup + sugar, ice\na, b = tea(2, ice=6)"
+      },
+      {
+        "kind": "how",
+        "title": "lambda는 한 줄짜리 함수예요",
+        "body": [
+          "Python의 <code>lambda</code>는 이름 없는 짧은 함수예요. 쌍점 앞이 받는 값, 뒤가 돌려주는 값이에요. <code>f(1)</code>은 4예요.",
+          "<code>map</code>은 모든 값에 함수를 쓰고, <code>filter</code>는 결과가 참인 값만 그대로 남겨요. <code>list()</code>로 감싸야 리스트가 돼요."
+        ],
+        "code": "a = [1, 5, 8]\nf = lambda x: x + 3\ng = lambda x: x > 4\nlist(map(f, a))     # [4, 8, 11]\nlist(filter(g, a))  # [5, 8]"
       },
       {
         "kind": "example",
