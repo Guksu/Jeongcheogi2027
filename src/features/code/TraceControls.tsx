@@ -1,0 +1,116 @@
+import { useRef } from 'react'
+import type { Ref } from 'react'
+import { Button } from '../../components/Button'
+import {
+  BEFORE_START,
+  currentLine,
+  currentNote,
+  isLastStep,
+  nextStep,
+  prevStep,
+} from '../../lib/codeTrace'
+import type { TraceTable } from '../../lib/codeTrace'
+import type { CodeProblem } from '../../lib/types'
+import { CurrentVariables } from './CurrentVariables'
+import { useOverflowing } from './useOverflowing'
+
+/** disabled로 막으면 포커스가 사라지므로 aria-disabled로 알리고 모양만 흐리게 한다 */
+const OFF = 'aria-disabled:cursor-not-allowed aria-disabled:opacity-40'
+
+interface TraceControlsProps {
+  problem: CodeProblem
+  step: number
+  /** 지금 단계까지의 변수 표 */
+  table: TraceTable
+  onStep: (step: number) => void
+  /** 마지막 단계에서 정답 칸으로 가는 길. 정답을 이미 봤으면 넘기지 않는다 */
+  onGoToAnswer?: () => void
+  barRef: Ref<HTMLDivElement>
+}
+
+/**
+ * 화면 아래에 고정한 조작 막대.
+ * 설명과 변수 칸의 높이를 고정해서 단계가 바뀌어도 막대 높이와 버튼 자리가 그대로다.
+ * 높이가 낮은 화면(가로로 든 휴대폰)과 휴대폰 자판이 올라온 동안에는 코드를 가리지 않게 비킨다.
+ */
+export function TraceControls({
+  problem,
+  step,
+  table,
+  onStep,
+  onGoToAnswer,
+  barRef,
+}: TraceControlsProps) {
+  const noteRef = useRef<HTMLParagraphElement>(null)
+  const noteOverflows = useOverflowing(noteRef, step)
+  const started = step !== BEFORE_START
+  const isLast = isLastStep(problem, step)
+
+  function move(to: number) {
+    if (to !== step) onStep(to)
+  }
+
+  return (
+    <div
+      ref={barRef}
+      role="group"
+      aria-label="한 줄씩 따라가기"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-300 bg-zinc-50 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-coarse:group-has-[textarea:focus]/trace:hidden [@media(max-height:500px)]:static [@media(max-height:500px)]:mt-4 [@media(max-height:500px)]:border-b"
+    >
+      <div className="relative mx-auto max-w-3xl px-4 [@media(max-height:500px)]:px-0">
+        <div role="status">
+          <p className="text-sm font-semibold tabular-nums">
+            {started
+              ? `${step + 1} / ${problem.steps.length} 단계 · ${currentLine(problem, step)}번 줄`
+              : `시작 전 · 모두 ${problem.steps.length}단계`}
+            {isLast && <span className="sr-only"> · 마지막 단계</span>}
+          </p>
+          {/* 휴대폰에서는 세 줄, 넓은 화면에서는 두 줄 높이. 더 길면 이 안에서 스크롤한다.
+              key로 단계마다 새로 그려 스크롤을 맨 위에서 시작한다 */}
+          <p
+            key={step}
+            ref={noteRef}
+            tabIndex={noteOverflows ? 0 : undefined}
+            className="h-[4.8rem] overflow-y-auto -outline-offset-2 whitespace-pre-wrap sm:h-[3.2rem]"
+          >
+            {started
+              ? currentNote(problem, step)
+              : "출력 결과를 먼저 적어 본 뒤 '다음 줄'을 눌러 시작합니다."}
+          </p>
+        </div>
+        {isLast && onGoToAnswer && (
+          // 진행 표시 줄의 오른쪽 빈 자리에 띄워 막대 높이를 바꾸지 않는다
+          <Button variant="text" className="absolute -top-4 right-2" onClick={onGoToAnswer}>
+            정답 보러 가기
+          </Button>
+        )}
+        <CurrentVariables table={table} />
+        <div className="mt-1 grid grid-cols-[auto_1fr_1fr] gap-2">
+          <Button
+            variant="text"
+            className={`-ml-2 ${OFF}`}
+            aria-disabled={!started}
+            onClick={() => move(BEFORE_START)}
+          >
+            처음부터
+          </Button>
+          <Button
+            className={OFF}
+            aria-disabled={!started}
+            onClick={() => move(prevStep(problem, step))}
+          >
+            이전 줄
+          </Button>
+          <Button
+            variant={isLast ? 'secondary' : 'primary'}
+            className={OFF}
+            aria-disabled={isLast}
+            onClick={() => move(nextStep(problem, step))}
+          >
+            다음 줄
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}

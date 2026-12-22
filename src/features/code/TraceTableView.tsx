@@ -1,0 +1,95 @@
+import { useLayoutEffect, useRef } from 'react'
+import type { TraceTable } from '../../lib/codeTrace'
+import { CellValue } from './CellValue'
+import { keepVisibleX } from './keepVisible'
+
+/** 손으로 그리는 디버깅 표처럼 한 줄이 한 단계인 변수 표 */
+export function TraceTableView({ table }: { table: TraceTable }) {
+  const boxRef = useRef<HTMLDivElement>(null)
+  const { columns, rows } = table
+  const lastStep = rows.length
+
+  // 새 줄은 늘 맨 아래에 생긴다. 바뀐 칸이 옆으로 가려져 있으면 그 칸도 보이게 한다
+  useLayoutEffect(() => {
+    const box = boxRef.current
+    if (!box) return
+    box.scrollTop = box.scrollHeight
+    const changed = box.querySelector<HTMLElement>('tr[aria-current] td[data-changed]')
+    const stepCell = box.querySelector<HTMLElement>('tr[aria-current] th')
+    if (changed) keepVisibleX(box, changed, stepCell?.offsetWidth)
+  }, [lastStep])
+
+  return (
+    <section className="mt-8">
+      <h3 className="font-semibold">변수 표</h3>
+      {rows.length === 0 ? (
+        <p className="mt-1 text-zinc-600">
+          '다음 줄'을 누를 때마다 그 줄을 실행한 뒤의 변수 값이 한 줄씩 쌓입니다.
+        </p>
+      ) : (
+        <>
+          <div
+            ref={boxRef}
+            role="region"
+            aria-label="변수 표"
+            tabIndex={0}
+            className="relative isolate mt-2 max-h-[45dvh] min-h-40 overflow-auto"
+          >
+            {/* 머리칸을 붙여 두려면 테두리를 겹치지 않아야 한다 (border-separate) */}
+            <table className="min-w-full border-separate border-spacing-0 text-left text-sm">
+              <caption className="sr-only">단계마다 그 줄을 실행한 뒤의 변수 값</caption>
+              <thead className="text-zinc-600">
+                <tr className="*:sticky *:top-0 *:border-b *:border-zinc-300 *:bg-zinc-50 *:py-2 *:font-medium *:whitespace-nowrap">
+                  <th scope="col" className="left-0 z-20 px-3">
+                    단계
+                  </th>
+                  <th scope="col" className="z-10 px-3">
+                    줄 번호
+                  </th>
+                  {columns.map((name) => (
+                    <th key={name} scope="col" className="z-10 px-3 font-mono">
+                      {name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="tabular-nums">
+                {rows.map((row, i) => {
+                  const isCurrent = i === rows.length - 1
+                  return (
+                    <tr
+                      key={row.stepIndex}
+                      aria-current={isCurrent ? 'step' : undefined}
+                      className={`*:border-b *:border-zinc-200 *:px-3 *:py-2 *:whitespace-pre ${
+                        isCurrent ? 'bg-zinc-900 text-white' : 'bg-zinc-50'
+                      }`}
+                    >
+                      <th scope="row" className="sticky left-0 bg-inherit font-medium">
+                        {row.stepIndex + 1}
+                      </th>
+                      <td>{row.line}</td>
+                      {row.cells.map((cell, c) => (
+                        <td
+                          key={columns[c]}
+                          data-changed={
+                            cell.change === 'new' || cell.change === 'changed' ? '' : undefined
+                          }
+                          className="font-mono"
+                        >
+                          <CellValue cell={cell} onDark={isCurrent} />
+                        </td>
+                      ))}
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+          {columns.length === 0 && (
+            <p className="mt-2 text-sm text-zinc-600">아직 만들어진 변수가 없습니다.</p>
+          )}
+        </>
+      )}
+    </section>
+  )
+}

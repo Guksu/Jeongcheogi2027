@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CodeTab } from './features/code/CodeTab'
 import { WrittenTab } from './features/written/WrittenTab'
 import { examConfig } from './lib/examConfig'
 import { builtinItems, itemsOfType } from './lib/questionBank'
@@ -12,12 +13,11 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id']
 
-/** 탭 틀. 필기 말고 나머지 탭의 화면은 다음 단계에서 만든다 */
+/** 탭 틀. 플래시카드와 문제 추가 화면은 다음 단계에서 만든다 */
 export default function App() {
   const [tab, setTab] = useState<TabId>('written')
 
-  const counts: Record<Exclude<TabId, 'written'>, number | null> = {
-    code: itemsOfType(builtinItems, 'code').length,
+  const counts: Record<Exclude<TabId, 'written' | 'code'>, number | null> = {
     card: itemsOfType(builtinItems, 'card').length,
     import: null,
   }
@@ -58,7 +58,7 @@ export default function App() {
       </nav>
 
       <main className="pt-8">
-        {/* 다른 탭을 보고 와도 풀던 문제가 남아 있도록 필기 화면은 숨기기만 한다 */}
+        {/* 다른 탭을 보고 와도 풀던 문제가 남아 있도록 만든 화면은 숨기기만 한다 */}
         <div
           role="tabpanel"
           id="panel-written"
@@ -67,7 +67,10 @@ export default function App() {
         >
           <WrittenTab />
         </div>
-        {tab !== 'written' && (
+        <div role="tabpanel" id="panel-code" aria-labelledby="tab-code" hidden={tab !== 'code'}>
+          <CodeTab />
+        </div>
+        {tab !== 'written' && tab !== 'code' && (
           <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
             <h2 className="text-xl font-semibold">{current.label}</h2>
             <p className="mt-2 text-zinc-600">
