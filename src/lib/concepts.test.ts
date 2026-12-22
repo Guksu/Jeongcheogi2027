@@ -530,4 +530,15 @@ describe('기본 개념 데이터', () => {
   it('점검을 모두 통과한다', () => {
     expect(checkConcepts(builtinConcepts, examConfig, builtinItems)).toEqual([])
   })
+
+  it('기본 문제의 topic은 모두 어떤 개념과 이어져 있다', () => {
+    expect(uncoveredTopics(builtinConcepts, builtinItems)).toEqual([])
+  })
+
+  it('과목마다 주요항목 모두에 개념이 하나 이상 있다', () => {
+    for (const subject of examConfig.written.subjects) {
+      const [group] = groupConcepts(builtinConcepts, examConfig, [], subject.id)
+      expect(group?.units.map((u) => u.unit)).toEqual(subject.units)
+    }
+  })
 })
