@@ -14,6 +14,7 @@ import {
   groupByWeek,
   isDayDone,
   markConceptRead,
+  nextReviewGapDays,
   planDay,
   rateReview,
   reviewedTodayCount,
@@ -611,5 +612,26 @@ describe('planDay, estimateMinutes', () => {
     const result = plan(3, progress())
     expect(result).toMatchObject({ newIds: [], unreadIds: [], canComplete: true })
     expect(estimateMinutes(result, config)).toEqual({ review: 0, learn: 0, quiz: 4, total: 4 })
+  })
+})
+
+describe('nextReviewGapDays', () => {
+  it('rateReview가 정할 다음 복습까지의 날 수와 같다', () => {
+    let current = markConceptRead(progress(), 't1', true, config, '2027-01-01')
+    for (const today of ['2027-01-02', '2027-01-05', '2027-01-12']) {
+      for (const rating of ['remembered', 'fuzzy'] as const) {
+        const gap = nextReviewGapDays(current, 't1', rating, config)
+        const dueOn = rateReview(current, 't1', rating, config, today).conceptReviews.t1.dueOn
+        expect(gap === null ? '' : addDays(today, gap)).toBe(dueOn)
+      }
+      current = rateReview(current, 't1', 'remembered', config, today)
+    }
+  })
+
+  it('가물가물하면 늘 첫 간격이고, 마지막 간격까지 기억나면 null', () => {
+    const gaps = config.roadmap.reviewGapsDays
+    const last = progress({ readConceptIds: ['t1'], conceptReviews: { t1: review({ stage: gaps.length - 1 }) } })
+    expect(nextReviewGapDays(last, 't1', 'fuzzy', config)).toBe(gaps[0])
+    expect(nextReviewGapDays(last, 't1', 'remembered', config)).toBeNull()
   })
 })

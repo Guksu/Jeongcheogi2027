@@ -371,6 +371,21 @@ export function planDay(
   }
 }
 
+/**
+ * 지금 이 개념을 rating으로 표시하면 며칠 뒤에 다시 나오는지. 복습을 마치게 되면(더 나오지 않으면) null.
+ * rateReview와 같은 규칙이다: 기억나면 다음 간격, 가물가물하면 첫 간격.
+ */
+export function nextReviewGapDays(
+  progress: Progress,
+  conceptId: string,
+  rating: ReviewRating,
+  config: ExamConfig,
+): number | null {
+  const before = progress.conceptReviews[conceptId]?.stage ?? 0
+  const stage = rating === 'remembered' ? before + 1 : 0
+  return config.roadmap.reviewGapsDays[stage] ?? null
+}
+
 /** 걸리는 시간 어림(분). 복습은 reviewIds 수, 새 개념은 newIds 수, 문제는 quiz 수에 minutesPer를 곱한다 */
 export function estimateMinutes(
   plan: DayPlan,
