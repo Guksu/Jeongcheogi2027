@@ -6,7 +6,7 @@ interface BackButtonProps {
   onClick: () => void
 }
 
-/** 읽기 화면에서 목록으로 나가는 글자 버튼 */
+/** 읽기 화면에서 왔던 화면으로 나가는 글자 버튼 */
 export function BackButton({ label, className = '', onClick }: BackButtonProps) {
   return (
     <Button variant="text" className={`flex items-center gap-1 ${className}`} onClick={onClick}>

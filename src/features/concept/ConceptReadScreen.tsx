@@ -34,9 +34,13 @@ interface ConceptReadScreenProps {
   onReadChange: (read: boolean) => void
   onAnswer: (question: WrittenQuestion, choice: number) => void
   onOpen: (id: string) => void
-  /** 읽던 장을 남겨 두고 목록으로 */
+  /** 돌아갈 화면의 이름. back은 넓은 화면의 뒤로 버튼, short는 좁은 화면, finish는 다 읽은 뒤의 버튼 */
+  exitLabels: { back: string; short: string; finish: string }
+  /** 끝 장에 목록 순서의 다음 개념을 보여 줄지. 로드맵의 순서와는 다르다 */
+  showNext: boolean
+  /** 읽던 장을 남겨 두고 왔던 화면으로 */
   onBack: () => void
-  /** 끝까지 읽고 목록으로 */
+  /** 끝까지 읽고 왔던 화면으로 */
   onFinish: () => void
 }
 
@@ -51,6 +55,8 @@ export function ConceptReadScreen({
   onReadChange,
   onAnswer,
   onOpen,
+  exitLabels,
+  showNext,
   onBack,
   onFinish,
 }: ConceptReadScreenProps) {
@@ -122,7 +128,7 @@ export function ConceptReadScreen({
       <Columns
         side={
           <>
-            <BackButton label="개념 목록" className="mb-2 -outline-offset-2" onClick={onBack} />
+            <BackButton label={exitLabels.back} className="mb-2 -outline-offset-2" onClick={onBack} />
             {unitGroup && (
               <UnitNav
                 group={unitGroup}
@@ -138,7 +144,7 @@ export function ConceptReadScreen({
       >
         <div className="lg:max-w-[44rem]">
           <div className="mb-2 flex min-h-12 items-center justify-between gap-4 lg:hidden">
-            <BackButton label="목록" className="-ml-2 shrink-0" onClick={onBack} />
+            <BackButton label={exitLabels.short} className="-ml-2 shrink-0" onClick={onBack} />
             <div>{readMark}</div>
           </div>
 
@@ -175,7 +181,7 @@ export function ConceptReadScreen({
             </div>
           )}
 
-          {isLast && next && (
+          {isLast && showNext && next && (
             <Button
               variant="text"
               className="mt-4 -ml-2 py-2 text-left"
@@ -200,7 +206,7 @@ export function ConceptReadScreen({
                 className="flex-1 lg:min-w-40 lg:flex-none"
                 onClick={finish}
               >
-                {isRead ? '목록으로' : '다 읽었어요'}
+                {isRead ? exitLabels.finish : '다 읽었어요'}
               </Button>
             ) : (
               <Button

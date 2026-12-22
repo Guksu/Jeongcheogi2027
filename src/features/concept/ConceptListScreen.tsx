@@ -25,7 +25,7 @@ interface ConceptListScreenProps {
   openUnits: string[]
   onToggleUnit: (key: string) => void
   onOpen: (id: string) => void
-  /** 읽기 화면에서 돌아왔을 때 포커스를 옮길 개념. 앱을 처음 열었으면 null */
+  /** 읽기 화면에서 돌아왔을 때 포커스를 옮길 개념. 길잡이로 들어왔으면 null */
   returnToId: string | null
 }
 
@@ -48,11 +48,13 @@ export function ConceptListScreen({
   const total = groups.reduce((sum, group) => sum + group.total, 0)
   const read = groups.reduce((sum, group) => sum + group.read, 0)
 
-  // 긴 목록에서 읽던 자리를 잃지 않게 한다. 다른 과목으로 넘어가 목록에 없으면 제목으로 간다
+  // 긴 목록에서 읽던 자리를 잃지 않게 한다. 목록에 없거나 길잡이로 들어왔으면 제목으로 간다
   useEffect(() => {
     const id = returnToIdAtMount.current
-    if (id === null) return
-    const row = listRef.current?.querySelector<HTMLElement>(`[data-concept-id="${CSS.escape(id)}"]`)
+    const row =
+      id === null
+        ? null
+        : listRef.current?.querySelector<HTMLElement>(`[data-concept-id="${CSS.escape(id)}"]`)
     if (row) {
       row.focus({ preventScroll: true })
       row.scrollIntoView({ block: 'center', behavior: 'instant' })
@@ -74,7 +76,7 @@ export function ConceptListScreen({
       }
     >
       <PageHeader
-        title="개념"
+        title="전체 개념"
         subtitle={
           total > 0 && (
             <span className="tabular-nums">
