@@ -19,22 +19,26 @@ export function ConceptRow({ concept, isRead, onOpen }: ConceptRowProps) {
         <span className="block font-semibold underline-offset-4 group-hover:underline">
           {concept.title}
         </span>
-        <span className="block text-base text-zinc-600">{concept.summary}</span>
+        <span className="mt-1 block text-ink-sub">{concept.summary}</span>
       </span>
-      <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-zinc-900">
-        {isRead && '읽음'}
+      <span
+        className={`flex shrink-0 items-center gap-1 text-sm font-semibold ${
+          isRead ? 'text-accent' : 'text-ink-mute'
+        }`}
+      >
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
-          className="size-5 text-zinc-500"
+          className="size-5"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.75"
+          strokeWidth={isRead ? 2.25 : 1.75}
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          <path d="m9 6 6 6-6 6" />
+          <path d={isRead ? 'm5 12.5 4.5 4.5L19 7.5' : 'm9 6 6 6-6 6'} />
         </svg>
+        {isRead && '읽음'}
       </span>
     </button>
   )

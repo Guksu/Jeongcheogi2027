@@ -2,19 +2,32 @@ import { describe, expect, it } from 'vitest'
 import {
   applyCheckAnswer,
   builtinConcepts,
+  CHECK_PAGE_LABEL,
   checkConcepts,
+  clampPage,
+  conceptPages,
   findConcept,
   groupConcepts,
+  hasRelated,
   neighborConcepts,
+  nextUnread,
   orderConcepts,
   relatedItems,
   setConceptRead,
+  STEP_KIND_LABEL,
   uncoveredTopics,
 } from './concepts'
 import { examConfig } from './examConfig'
 import { builtinItems } from './questionBank'
 import { EMPTY_PROGRESS, type Progress } from './storage'
-import type { CodeProblem, Concept, ExamConfig, Flashcard, WrittenQuestion } from './types'
+import type {
+  CodeProblem,
+  Concept,
+  ConceptStep,
+  ExamConfig,
+  Flashcard,
+  WrittenQuestion,
+} from './types'
 
 /** 안쪽까지 얼려서, 함수가 원본을 바꾸려 하면 오류가 나게 한다 */
 function freeze<T>(value: T): T {
@@ -45,6 +58,10 @@ const config: ExamConfig = freeze({
   practical: { subjectName: '실기', durationMinutes: 1, passPercent: 60 },
 })
 
+function step(overrides: Partial<ConceptStep> = {}): ConceptStep {
+  return { kind: 'tip', title: '단계 제목', body: ['설명'], ...overrides }
+}
+
 function concept(id: string, overrides: Partial<Concept> = {}): Concept {
   return {
     id,
@@ -52,10 +69,7 @@ function concept(id: string, overrides: Partial<Concept> = {}): Concept {
     unit: '가',
     title: '제목',
     summary: '요약',
-    body: ['설명'],
-    terms: [],
-    example: '예시',
-    examTip: '요령',
+    steps: [step({ kind: 'meaning' }), step()],
     topics: [],
     ...overrides,
   }
@@ -192,6 +206,15 @@ describe('groupConcepts', () => {
     expect(groupConcepts(mixed, config, readIds, 'all').map((g) => g.read)).toEqual([2, 1])
     expect(groupConcepts([concept('constructor')], config, [], 'all')[0].read).toBe(0)
   })
+
+  it('주요항목의 read는 그 주요항목의 개념 가운데 읽은 수다', () => {
+    const readIds = freeze(['a1', 'a1', 'c', 'e', 'no-unit', '없는-id'])
+    const groups = groupConcepts(mixed, config, readIds, 'all')
+    expect(groups.map((g) => g.units.map((u) => [u.unit, u.read]))).toEqual([
+      [['가', 1], ['나', 0], ['공통', 1]],
+      [['다', 0], ['공통', 1]],
+    ])
+  })
 })
 
 describe('findConcept', () => {
@@ -282,6 +305,81 @@ describe('relatedItems', () => {
   })
 })
 
+describe('hasRelated', () => {
+  it('어느 종류든 하나라도 있으면 true, 모두 비면 false다', () => {
+    const empty = { written: [], cards: [], code: [] }
+    expect(hasRelated(empty)).toBe(false)
+    expect(hasRelated({ ...empty, written: [written('w')] })).toBe(true)
+    expect(hasRelated({ ...empty, cards: [card('c')] })).toBe(true)
+    expect(hasRelated({ ...empty, code: [code('p')] })).toBe(true)
+  })
+})
+
+describe('conceptPages', () => {
+  const target = freeze(
+    concept('a', { steps: [step({ kind: 'meaning' }), step({ kind: 'example' }), step()] }),
+  )
+  const none = freeze({ written: [], cards: [], code: [] })
+  const stepPages = [
+    { type: 'step', label: STEP_KIND_LABEL.meaning, step: target.steps[0] },
+    { type: 'step', label: STEP_KIND_LABEL.example, step: target.steps[1] },
+    { type: 'step', label: STEP_KIND_LABEL.tip, step: target.steps[2] },
+  ]
+
+  it('이어진 문제가 없으면 단계마다 한 장이다', () => {
+    expect(conceptPages(target, none)).toEqual(stepPages)
+  })
+
+  it('이어진 문제가 있으면 맨 끝에 확인 문제 한 장을 붙인다', () => {
+    const related = freeze({ ...none, cards: [card('c')] })
+    expect(conceptPages(target, related)).toEqual([
+      ...stepPages,
+      { type: 'check', label: CHECK_PAGE_LABEL, related },
+    ])
+  })
+})
+
+describe('clampPage', () => {
+  it.each([
+    [0, 3, 0],
+    [2, 3, 2],
+    [3, 3, 2],
+    [-1, 3, 0],
+    [1.9, 3, 1],
+    [-0.5, 3, 0],
+    [Infinity, 3, 2],
+    [-Infinity, 3, 0],
+    [NaN, 3, 0],
+    [2, 0, 0],
+    [2, -1, 0],
+    [2, NaN, 0],
+  ])('%d번째 장, 모두 %d장 → %d', (index, total, expected) => {
+    expect(clampPage(index, total)).toBe(expected)
+  })
+})
+
+describe('nextUnread', () => {
+  const next = (readIds: string[], subjectId = 'all') =>
+    nextUnread(mixed, config, freeze(readIds), subjectId)?.id ?? null
+
+  it('줄 세운 순서에서 읽지 않은 첫 개념을 돌려준다', () => {
+    expect(next([])).toBe('a1')
+    expect(next(['a1', 'b'])).toBe('a2')
+    expect(next(['a1', 'a2', 'b', 'c'])).toBe('d')
+  })
+
+  it('과목을 고르면 그 과목 안에서만 찾는다', () => {
+    expect(next([], 's2')).toBe('d')
+    expect(next(['d', 'e'], 's2')).toBeNull()
+    expect(next([], '없는 과목')).toBeNull()
+  })
+
+  it('모두 읽었거나 개념이 없으면 null이다. 순서에서 빠진 개념은 찾지 않는다', () => {
+    expect(next(['a1', 'a2', 'b', 'c', 'd', 'e'])).toBeNull()
+    expect(nextUnread([], config, [], 'all')).toBeNull()
+  })
+})
+
 describe('setConceptRead', () => {
   const before = progress({
     bookmarks: ['a'],
@@ -355,10 +453,20 @@ describe('checkConcepts', () => {
   /** 개념 a의 칸 하나를 바꿔 점검한다. undefined면 그 칸이 없는 것과 같다 */
   const checkField = (field: keyof Concept, value: unknown) =>
     check([{ ...concept('a'), [field]: value }])
+  /** 문장마다 어느 칸을 가리키는지만 뽑는다 (이름표가 'a'인 개념) */
+  const places = (problems: string[]) => problems.map((p) => p.split(' ')[1])
 
   it('올바른 개념이면 빈 배열이다', () => {
     const good = concept('a', {
-      terms: [{ term: '용어', meaning: '뜻' }],
+      steps: [
+        step({ kind: 'meaning', body: ['<b>결합도</b>는 a < b'], note: { kind: 'note', text: '참고' } }),
+        step({ kind: 'why' }),
+        step({ kind: 'kinds', body: [], items: [{ term: '<b>용어</b>', meaning: '뜻' }] }),
+        step({ kind: 'how', items: [{ term: '용어', meaning: '뜻' }], ordered: true }),
+        step({ kind: 'compare', note: { kind: 'caution', text: '<code>주의</code>' } }),
+        step({ kind: 'example', body: [], code: '#include <stdio.h>\n<b>' }),
+        step(),
+      ],
       topics: ['결합도', '응집도'],
     })
     expect(check(freeze([good, concept('b', { subject: 's2', unit: '다' })]))).toEqual([])
@@ -423,28 +531,126 @@ describe('checkConcepts', () => {
     }
   })
 
-  it.each(['title', 'summary', 'example', 'examTip'] as const)('%s가 빈 값이면 알린다', (field) => {
+  it.each(['title', 'summary'] as const)('%s가 빈 값이면 알린다', (field) => {
     for (const value of [undefined, null, '', ' \n', 1]) {
       expect(checkField(field, value)).toEqual([`a: ${field} - 빈 값이 아닌 문자열이어야 합니다.`])
     }
   })
 
-  it('body는 빈 값이 아닌 문자열이 1개 이상이어야 한다', () => {
-    for (const value of [undefined, '설명', [], [''], ['설명', ' '], ['설명', 1]]) {
-      const problems = checkField('body', value)
-      expect(problems).toHaveLength(1)
-      expect(problems[0]).toMatch(/^a: body /)
+  it.each(['title', 'summary'] as const)('%s에 꾸밈 태그가 있으면 알린다', (field) => {
+    for (const value of ['<b>제목</b>', '제목</b>', '<code>제목']) {
+      expect(places(checkField(field, value))).toEqual([field])
+    }
+    expect(checkField(field, 'a < b와 <stdio.h>')).toEqual([])
+  })
+
+  it('steps는 1개 이상 든 배열이어야 한다', () => {
+    for (const value of [undefined, null, {}, '글', []]) {
+      expect(places(checkField('steps', value))).toEqual(['steps'])
     }
   })
 
-  it('terms는 배열이고, 각 칸에 term과 meaning이 있어야 한다', () => {
-    expect(checkField('terms', undefined)).toHaveLength(1)
-    const problems = checkField('terms', [{ term: '용어', meaning: '뜻' }, null, { term: ' ' }])
-    expect(problems.map((p) => p.split(' ')[1])).toEqual([
-      'terms[1]',
-      'terms[2].term',
-      'terms[2].meaning',
+  it('객체가 아닌 단계를 알리고, 나머지는 계속 점검한다', () => {
+    const problems = checkField('steps', [null, '글', [], step({ title: '' })])
+    expect(places(problems)).toEqual(['steps[0]', 'steps[1]', 'steps[2]', 'steps[3].title'])
+  })
+
+  it('마지막 단계의 kind는 tip이어야 한다', () => {
+    expect(checkField('steps', [step(), step({ kind: 'example' })])).toEqual([
+      'a: steps[1].kind - 마지막 단계는 "tip"이어야 합니다.',
     ])
+  })
+
+  /** 첫 단계의 칸을 바꿔 점검한다. 뒤에 바른 마지막 단계가 있다 */
+  const checkStepFields = (fields: Record<string, unknown>) =>
+    checkField('steps', [{ ...step({ kind: 'meaning' }), ...fields }, step()])
+
+  it('단계의 kind는 정해진 종류여야 한다', () => {
+    for (const kind of [undefined, '', '뜻', 1, ...TRICKY_NAMES]) {
+      const problems = checkStepFields({ kind })
+      expect(places(problems)).toEqual(['steps[0].kind'])
+      expect(problems[0]).toContain('"meaning"')
+    }
+    // 마지막 단계여도 한 번만 알린다
+    expect(checkField('steps', [{ ...step(), kind: '뜻' }])).toHaveLength(1)
+  })
+
+  it('단계의 title은 빈 값이 아니고 꾸밈 태그가 없어야 한다', () => {
+    for (const title of [undefined, ' ', 1, '<b>제목</b>', '<code>']) {
+      expect(places(checkStepFields({ title }))).toEqual(['steps[0].title'])
+    }
+  })
+
+  it('단계의 body는 빈 값이 아닌 문자열의 배열이어야 한다', () => {
+    for (const body of [undefined, null, '설명']) {
+      expect(places(checkStepFields({ body }))).toEqual(['steps[0].body'])
+    }
+    expect(places(checkStepFields({ body: ['설명', ' ', 1] }))).toEqual([
+      'steps[0].body[1]',
+      'steps[0].body[2]',
+    ])
+  })
+
+  it('단계의 items는 1개 이상 든 배열이고, 각 칸에 term과 meaning이 있어야 한다', () => {
+    for (const items of [null, {}, []]) {
+      expect(places(checkStepFields({ items }))).toEqual(['steps[0].items'])
+    }
+    const items = [{ term: '용어', meaning: '뜻' }, null, { term: ' ' }]
+    expect(places(checkStepFields({ items }))).toEqual([
+      'steps[0].items[1]',
+      'steps[0].items[2].term',
+      'steps[0].items[2].meaning',
+    ])
+  })
+
+  it('ordered는 true만 쓸 수 있고, items가 있어야 한다', () => {
+    const items = [{ term: '용어', meaning: '뜻' }]
+    for (const ordered of [false, null, 'true', 1]) {
+      expect(places(checkStepFields({ items, ordered }))).toEqual(['steps[0].ordered'])
+    }
+    expect(places(checkStepFields({ ordered: true }))).toEqual(['steps[0].ordered'])
+  })
+
+  it('code는 빈 값이 아닌 문자열이어야 한다', () => {
+    for (const value of [null, '', ' \n', ['x']]) {
+      expect(places(checkStepFields({ code: value }))).toEqual(['steps[0].code'])
+    }
+  })
+
+  it('note는 kind와 text가 맞아야 한다', () => {
+    for (const note of [null, '참고', []]) {
+      expect(places(checkStepFields({ note }))).toEqual(['steps[0].note'])
+    }
+    expect(places(checkStepFields({ note: { kind: 'tip', text: ' ' } }))).toEqual([
+      'steps[0].note.kind',
+      'steps[0].note.text',
+    ])
+  })
+
+  it('body, items, code가 모두 없으면 알린다. note만으로는 모자라다', () => {
+    expect(places(checkStepFields({ body: [] }))).toEqual(['steps[0]'])
+    const note = { kind: 'note', text: '참고' }
+    expect(places(checkStepFields({ body: [], note }))).toEqual(['steps[0]'])
+  })
+
+  it('꾸밈 태그가 잘못 쓰인 칸을 알린다', () => {
+    for (const bad of ['<b>글', '글</code>', '<b></b>', '<b>가<code>나</code></b>']) {
+      const problems = checkStepFields({
+        body: ['설명', bad],
+        items: [{ term: bad, meaning: bad }],
+        note: { kind: 'note', text: bad },
+      })
+      expect(places(problems)).toEqual([
+        'steps[0].body[1]',
+        'steps[0].items[0].term',
+        'steps[0].items[0].meaning',
+        'steps[0].note.text',
+      ])
+    }
+  })
+
+  it('옛 형식의 칸은 보지 않는다', () => {
+    expect(check([{ ...concept('a'), body: 1, terms: 1, example: '', examTip: null }])).toEqual([])
   })
 
   it('topics는 문자열 배열이어야 한다', () => {
@@ -482,10 +688,7 @@ describe('checkConcepts', () => {
       'unit',
       'title',
       'summary',
-      'example',
-      'examTip',
-      'body',
-      'terms',
+      'steps',
       'topics',
     ])
   })
@@ -540,5 +743,13 @@ describe('기본 개념 데이터', () => {
       const [group] = groupConcepts(builtinConcepts, examConfig, [], subject.id)
       expect(group?.units.map((u) => u.unit)).toEqual(subject.units)
     }
+  })
+
+  it('기본 개념의 단계는 4~9개이고 첫 단계는 뜻, 예시 단계가 하나 이상 있다', () => {
+    const wrong = builtinConcepts.filter(({ steps }) => {
+      if (!Array.isArray(steps) || steps.length < 4 || steps.length > 9) return true
+      return steps[0].kind !== 'meaning' || !steps.some((s) => s.kind === 'example')
+    })
+    expect(ids(wrong)).toEqual([])
   })
 })

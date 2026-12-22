@@ -1,9 +1,12 @@
 import rawConcepts from '../data/concepts.json'
 import { itemsOfType } from './questionBank'
+import { hasBrokenTags, hasRichTag } from './richText'
 import type { Progress } from './storage'
 import type {
   CodeProblem,
   Concept,
+  ConceptStep,
+  ConceptStepKind,
   ExamConfig,
   Flashcard,
   StudyItem,
@@ -12,12 +15,14 @@ import type {
 } from './types'
 
 /** 앱에 들어 있는 개념 글 */
-export const builtinConcepts: Concept[] = rawConcepts
+export const builtinConcepts = rawConcepts as Concept[]
 
 /** 주요항목 하나와 거기에 든 개념 */
 export interface ConceptUnitGroup {
   unit: string
   concepts: Concept[]
+  /** 이 주요항목의 개념 가운데 읽었다고 표시한 개념 수 */
+  read: number
 }
 
 /** 과목 하나와 거기에 든 주요항목 */
@@ -50,7 +55,7 @@ export function orderConcepts(concepts: Concept[], config: ExamConfig): Concept[
  * 과목 → 주요항목 → 개념으로 묶는다. 순서는 orderConcepts와 같다.
  * - subjectId가 'all'이면 모든 과목, 아니면 그 과목만 돌려준다(없는 과목 id면 빈 배열).
  * - 개념이 하나도 없는 주요항목은 뺀다. 개념이 하나도 없는 과목도 뺀다.
- * - read는 그 과목의 개념 가운데 readIds에 id가 든 것의 수다.
+ * - read는 그 과목(주요항목의 read는 그 주요항목)의 개념 가운데 readIds에 id가 든 것의 수다.
  */
 export function groupConcepts(
   concepts: Concept[],
@@ -63,11 +68,15 @@ export function groupConcepts(
     .filter((subject) => subjectId === 'all' || subject.id === subjectId)
     .map((subject) => {
       const units = subject.units
-        .map((unit) => ({ unit, concepts: conceptsIn(concepts, subject.id, unit) }))
+        .map((unit) => {
+          const inUnit = conceptsIn(concepts, subject.id, unit)
+          const read = inUnit.filter((concept) => readSet.has(concept.id)).length
+          return { unit, concepts: inUnit, read }
+        })
         .filter((group) => group.concepts.length > 0)
-      const inSubject = units.flatMap((group) => group.concepts)
-      const read = inSubject.filter((concept) => readSet.has(concept.id)).length
-      return { subject, units, total: inSubject.length, read }
+      const total = units.reduce((sum, group) => sum + group.concepts.length, 0)
+      const read = units.reduce((sum, group) => sum + group.read, 0)
+      return { subject, units, total, read }
     })
     .filter((group) => group.total > 0)
 }
@@ -114,6 +123,77 @@ export function relatedItems(concept: Concept, items: StudyItem[]): RelatedItems
     cards: itemsOfType(related, 'card'),
     code: itemsOfType(related, 'code'),
   }
+}
+
+/** 단계 종류를 화면에 보여 줄 꼬리표 */
+export const STEP_KIND_LABEL: Record<ConceptStepKind, string> = {
+  meaning: '뜻',
+  why: '까닭',
+  kinds: '종류',
+  how: '방법',
+  compare: '구분',
+  example: '예시',
+  tip: '시험 요령',
+}
+
+/** 확인 문제 단계의 꼬리표 */
+export const CHECK_PAGE_LABEL = '확인 문제'
+
+/**
+ * 읽기 화면에서 한 번에 보여 주는 한 장.
+ * step은 개념 글의 단계, check는 이어진 문제를 푸는 마지막 장이다.
+ */
+export type ConceptPage =
+  | { type: 'step'; label: string; step: ConceptStep }
+  | { type: 'check'; label: string; related: RelatedItems }
+
+/** 이어진 문제가 하나라도 있는가 (필기·카드·코드 가운데 어느 것이든) */
+export function hasRelated(related: RelatedItems): boolean {
+  return related.written.length + related.cards.length + related.code.length > 0
+}
+
+/**
+ * 읽기 화면에 보여 줄 장을 순서대로 만든다.
+ * - concept.steps의 단계마다 한 장(type 'step', label은 STEP_KIND_LABEL[step.kind]).
+ * - 이어진 문제가 하나라도 있으면 맨 끝에 확인 문제 한 장(type 'check', label은 CHECK_PAGE_LABEL)을 붙인다. 없으면 붙이지 않는다.
+ */
+export function conceptPages(concept: Concept, related: RelatedItems): ConceptPage[] {
+  const pages: ConceptPage[] = concept.steps.map((step) => ({
+    type: 'step',
+    label: STEP_KIND_LABEL[step.kind],
+    step,
+  }))
+  return hasRelated(related)
+    ? [...pages, { type: 'check', label: CHECK_PAGE_LABEL, related }]
+    : pages
+}
+
+/**
+ * 장 번호(0부터)를 0 ~ total-1 안으로 맞춘다.
+ * 정수가 아니면 버림한 뒤 맞추고, NaN이거나 total이 0 이하이면 0을 돌려준다.
+ */
+export function clampPage(index: number, total: number): number {
+  if (Number.isNaN(index) || !(total > 0)) return 0
+  return Math.min(Math.max(Math.trunc(index), 0), total - 1)
+}
+
+/**
+ * 이어서 읽을 개념. orderConcepts 순서에서 readIds에 없는 첫 개념을 돌려준다.
+ * - subjectId가 'all'이면 모든 과목에서, 아니면 그 과목 안에서만 찾는다.
+ * - 모두 읽었거나 개념이 없으면 null.
+ */
+export function nextUnread(
+  concepts: Concept[],
+  config: ExamConfig,
+  readIds: string[],
+  subjectId: string,
+): Concept | null {
+  const readSet = new Set(readIds)
+  const unread = orderConcepts(concepts, config).find(
+    (concept) =>
+      (subjectId === 'all' || concept.subject === subjectId) && !readSet.has(concept.id),
+  )
+  return unread ?? null
 }
 
 /** 목록 맨 뒤에 id를 넣거나(on) 뺀다. 달라질 것이 없으면 받은 목록을 그대로 돌려준다 */
@@ -176,20 +256,87 @@ function checkPlace(concept: Obj, config: ExamConfig, report: Report): void {
   }
 }
 
-function checkTerms(terms: unknown, report: Report): void {
-  if (!Array.isArray(terms)) {
-    report('terms', '배열이어야 합니다(없으면 []).')
+/** 꾸밈 태그를 쓰지 않는 칸 점검 */
+function checkPlain(value: unknown, field: string, report: Report): void {
+  if (!isText(value)) report(field, NEEDS_TEXT)
+  else if (hasRichTag(value)) report(field, '꾸밈 태그(<b>, <code>)를 쓸 수 없습니다.')
+}
+
+/** 꾸밈 태그를 쓸 수 있는 칸 점검 */
+function checkRich(value: unknown, field: string, report: Report): void {
+  if (!isText(value)) report(field, NEEDS_TEXT)
+  else if (hasBrokenTags(value)) {
+    report(field, '꾸밈 태그(<b>, <code>)의 짝이 맞지 않거나, 비었거나, 겹쳐 있습니다.')
+  }
+}
+
+function checkStepItems(items: unknown, at: string, report: Report): void {
+  if (!Array.isArray(items) || items.length === 0) {
+    report(at, '{ term, meaning }이 1개 이상 든 배열이어야 합니다(없으면 칸을 뺍니다).')
     return
   }
-  terms.forEach((term: unknown, i) => {
-    if (!isObject(term)) {
-      report(`terms[${i}]`, '{ term, meaning } 형태여야 합니다.')
+  items.forEach((item: unknown, i) => {
+    if (!isObject(item)) {
+      report(`${at}[${i}]`, '{ term, meaning } 형태여야 합니다.')
       return
     }
-    for (const field of ['term', 'meaning']) {
-      if (!isText(term[field])) report(`terms[${i}].${field}`, NEEDS_TEXT)
-    }
+    checkRich(item.term, `${at}[${i}].term`, report)
+    checkRich(item.meaning, `${at}[${i}].meaning`, report)
   })
+}
+
+function checkNote(note: unknown, at: string, report: Report): void {
+  if (!isObject(note)) {
+    report(at, '{ kind, text } 형태여야 합니다.')
+    return
+  }
+  if (note.kind !== 'note' && note.kind !== 'caution') {
+    report(`${at}.kind`, '"note" 또는 "caution"이어야 합니다.')
+  }
+  checkRich(note.text, `${at}.text`, report)
+}
+
+function checkStep(step: unknown, at: string, isLast: boolean, report: Report): void {
+  if (!isObject(step)) {
+    report(at, '{ kind, title, body } 형태의 객체여야 합니다.')
+    return
+  }
+  const kinds = Object.keys(STEP_KIND_LABEL)
+  if (typeof step.kind !== 'string' || !kinds.includes(step.kind)) {
+    const allowed = kinds.map((kind) => `"${kind}"`).join(', ')
+    report(`${at}.kind`, `단계 종류가 아닙니다. 쓸 수 있는 값: ${allowed}`)
+  } else if (isLast && step.kind !== 'tip') {
+    report(`${at}.kind`, '마지막 단계는 "tip"이어야 합니다.')
+  }
+  checkPlain(step.title, `${at}.title`, report)
+
+  const { body, items, ordered, code, note } = step
+  if (!Array.isArray(body)) {
+    report(`${at}.body`, '문자열 배열이어야 합니다(없으면 []).')
+  } else {
+    body.forEach((text: unknown, i) => checkRich(text, `${at}.body[${i}]`, report))
+    if (body.length === 0 && items === undefined && code === undefined) {
+      report(at, 'body, items, code 가운데 하나는 있어야 합니다.')
+    }
+  }
+  if (items !== undefined) checkStepItems(items, `${at}.items`, report)
+  if (ordered !== undefined && ordered !== true) {
+    report(`${at}.ordered`, 'true만 쓸 수 있습니다(아니면 칸을 뺍니다).')
+  } else if (ordered === true && items === undefined) {
+    report(`${at}.ordered`, 'items가 있을 때만 쓸 수 있습니다.')
+  }
+  if (code !== undefined && !isText(code)) report(`${at}.code`, NEEDS_TEXT)
+  if (note !== undefined) checkNote(note, `${at}.note`, report)
+}
+
+function checkSteps(steps: unknown, report: Report): void {
+  if (!Array.isArray(steps) || steps.length === 0) {
+    report('steps', '단계가 1개 이상 든 배열이어야 합니다.')
+    return
+  }
+  steps.forEach((step: unknown, i) =>
+    checkStep(step, `steps[${i}]`, i === steps.length - 1, report),
+  )
 }
 
 function checkTopics(topics: unknown, itemTopics: Set<string>, report: Report): void {
@@ -218,12 +365,21 @@ function checkTopics(topics: unknown, itemTopics: Set<string>, report: Report): 
  * - id: 빈 값이 아닌 문자열, 전체에서 겹치지 않는다.
  * - subject: config의 과목 id. unit: 그 과목의 units 가운데 하나.
  *   과목이 틀리면 어느 units와 견줄지 알 수 없으므로, unit은 빈 값인지만 본다.
- * - title, summary, example, examTip: 빈 값이 아닌 문자열.
- * - body: 빈 값이 아닌 문자열이 1개 이상 든 배열.
- * - terms: 배열(비어도 된다). 각 칸은 term과 meaning이 빈 값이 아닌 문자열.
+ * - title, summary: 빈 값이 아닌 문자열. 꾸밈 태그(<b>, </b>, <code>, </code>)가 없어야 한다.
+ * - steps: 객체가 1개 이상 든 배열. 마지막 단계의 kind는 'tip'이어야 한다. 단계마다
+ *   - kind: ConceptStepKind 가운데 하나.
+ *   - title: 빈 값이 아닌 문자열. 꾸밈 태그가 없어야 한다.
+ *   - body: 빈 값이 아닌 문자열의 배열(비어도 된다).
+ *   - items(선택): 1개 이상 든 배열. 각 칸은 term과 meaning이 빈 값이 아닌 문자열.
+ *   - ordered(선택): true만 쓸 수 있고, items가 있어야 한다.
+ *   - code(선택): 빈 값이 아닌 문자열.
+ *   - note(선택): kind가 'note' 또는 'caution', text가 빈 값이 아닌 문자열.
+ *   - body·items·code 가운데 하나는 있어야 한다(셋 다 없으면 보여 줄 것이 없다).
+ *   - body, items의 term·meaning, note.text의 꾸밈 태그는 짝이 맞고 겹치지 않아야 한다(richText.ts의 hasBrokenTags).
  * - topics: 문자열 배열(비어도 된다). 한 개념 안에서 겹치지 않는다.
  *   각 topic은 items 가운데 어떤 문제의 topic과 글자가 같아야 한다(끊어진 연결을 막는다).
  *   종류와 deletedIn2027은 가리지 않는다.
+ * 옛 형식의 칸(body, terms, example, examTip)은 더 보지 않는다.
  */
 export function checkConcepts(concepts: unknown, config: ExamConfig, items: StudyItem[]): string[] {
   if (!Array.isArray(concepts)) return ['전체: 개념 배열([ ... ])이어야 합니다.']
@@ -251,13 +407,9 @@ export function checkConcepts(concepts: unknown, config: ExamConfig, items: Stud
     }
 
     checkPlace(raw, config, report)
-    for (const field of ['title', 'summary', 'example', 'examTip']) {
-      if (!isText(raw[field])) report(field, NEEDS_TEXT)
-    }
-    if (!Array.isArray(raw.body) || raw.body.length === 0 || !raw.body.every(isText)) {
-      report('body', '빈 값이 아닌 문자열이 1개 이상 든 배열이어야 합니다.')
-    }
-    checkTerms(raw.terms, report)
+    checkPlain(raw.title, 'title', report)
+    checkPlain(raw.summary, 'summary', report)
+    checkSteps(raw.steps, report)
     checkTopics(raw.topics, itemTopics, report)
   })
   return problems

@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { OptionGroup } from '../../components/OptionGroup'
-import { groupConcepts } from '../../lib/concepts'
+import { groupConcepts, nextUnread } from '../../lib/concepts'
 import { examConfig } from '../../lib/examConfig'
 import type { Concept } from '../../lib/types'
-import { ConceptRow } from './ConceptRow'
+import { ContinueReading } from './ContinueReading'
+import { UnitSection } from './UnitSection'
+import { unitKey } from './unitKey'
 
 const SUBJECT_OPTIONS = [
   { value: 'all', label: '전체' },
@@ -15,23 +17,32 @@ interface ConceptListScreenProps {
   readIds: string[]
   subjectId: string
   onSubjectChange: (subjectId: string) => void
+  /** 펼쳐 둔 주요항목 (unitKey) */
+  openUnits: string[]
+  onToggleUnit: (key: string) => void
   onOpen: (id: string) => void
   /** 읽기 화면에서 돌아왔을 때 포커스를 옮길 개념. 앱을 처음 열었으면 null */
   returnToId: string | null
 }
 
+/** 개념 목록. 이어서 읽을 글을 맨 위에 두고, 나머지는 주요항목마다 접어 둔다 */
 export function ConceptListScreen({
   concepts,
   readIds,
   subjectId,
   onSubjectChange,
+  openUnits,
+  onToggleUnit,
   onOpen,
   returnToId,
 }: ConceptListScreenProps) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const returnToIdAtMount = useRef(returnToId)
+
   const groups = groupConcepts(concepts, examConfig, readIds, subjectId)
+  const total = groups.reduce((sum, group) => sum + group.total, 0)
+  const read = groups.reduce((sum, group) => sum + group.read, 0)
 
   // 긴 목록에서 읽던 자리를 잃지 않게 한다. 다른 과목으로 넘어가 목록에 없으면 제목으로 간다
   useEffect(() => {
@@ -49,14 +60,26 @@ export function ConceptListScreen({
 
   return (
     <section>
-      <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold outline-none">
+      <h2 ref={headingRef} tabIndex={-1} className="text-3xl font-bold outline-none">
         개념
       </h2>
-      <p className="mt-1 text-zinc-600">
-        문제를 풀기 전에 읽는 글입니다. 글 아래의 확인 문제로 이해했는지 바로 알아볼 수 있습니다.
-      </p>
+      {total > 0 && (
+        <p className="mt-1 text-ink-sub tabular-nums">
+          {total}개 가운데 {read}개를 읽었어요
+        </p>
+      )}
 
-      <div className="mt-6">
+      {total > 0 && (
+        <div className="mt-6">
+          <ContinueReading
+            concept={nextUnread(concepts, examConfig, readIds, subjectId)}
+            hasRead={read > 0}
+            onOpen={onOpen}
+          />
+        </div>
+      )}
+
+      <div className="mt-8">
         <OptionGroup
           label="과목"
           options={SUBJECT_OPTIONS}
@@ -65,34 +88,40 @@ export function ConceptListScreen({
         />
       </div>
 
-      <div ref={listRef} className="mt-8 grid gap-12 border-t border-zinc-200 pt-6">
-        {groups.length === 0 && <p className="text-zinc-600">이 과목에는 아직 개념 글이 없습니다.</p>}
-        {groups.map(({ subject, units, total, read }) => (
-          <section key={subject.id} aria-labelledby={`concept-subject-${subject.id}`}>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-              <h3 id={`concept-subject-${subject.id}`} className="text-xl font-bold">
-                {subject.name}
+      <div ref={listRef} className="mt-8 grid grid-cols-1 gap-12">
+        {groups.length === 0 && <p className="text-ink-sub">이 과목에는 아직 개념 글이 없어요.</p>}
+        {groups.map((group) => (
+          <section key={group.subject.id} aria-labelledby={`concept-subject-${group.subject.id}`}>
+            {/* 과목 하나만 볼 때는 이름과 읽은 수가 위에 이미 있어 화면에는 되풀이하지 않는다 */}
+            <div
+              className={
+                subjectId === 'all'
+                  ? 'mb-4 flex flex-wrap items-baseline justify-between gap-x-4'
+                  : 'sr-only'
+              }
+            >
+              <h3 id={`concept-subject-${group.subject.id}`} className="text-xl font-bold">
+                {group.subject.name}
               </h3>
-              <p className="text-zinc-600 tabular-nums">
-                읽음 {read} / {total}
+              <p className="text-ink-sub tabular-nums">
+                읽음 {group.read} / {group.total}
               </p>
             </div>
-            {units.map(({ unit, concepts: unitConcepts }) => (
-              <div key={unit} className="mt-6">
-                <h4 className="border-b border-zinc-900 pb-2 font-bold">{unit}</h4>
-                <ul className="divide-y divide-zinc-200">
-                  {unitConcepts.map((concept) => (
-                    <li key={concept.id}>
-                      <ConceptRow
-                        concept={concept}
-                        isRead={readIds.includes(concept.id)}
-                        onOpen={() => onOpen(concept.id)}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            <div className="grid grid-cols-1 gap-3">
+              {group.units.map((unitGroup) => {
+                const key = unitKey({ subject: group.subject.id, unit: unitGroup.unit })
+                return (
+                  <UnitSection
+                    key={key}
+                    group={unitGroup}
+                    readIds={readIds}
+                    open={openUnits.includes(key)}
+                    onToggle={() => onToggleUnit(key)}
+                    onOpen={onOpen}
+                  />
+                )
+              })}
+            </div>
           </section>
         ))}
       </div>

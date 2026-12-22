@@ -4,7 +4,7 @@ import { DisclosureButton } from '../../components/DisclosureButton'
 import { ItemMeta } from '../../components/ItemMeta'
 import type { Flashcard } from '../../lib/types'
 
-/** 개념 글 아래의 카드 하나. 정답을 펼쳐 보기만 하고 기록은 남기지 않는다 */
+/** 확인 문제 장의 카드 하나. 정답을 펼쳐 보기만 하고 기록은 남기지 않는다 */
 export function CheckCard({ card }: { card: Flashcard }) {
   const id = useId()
   const [open, setOpen] = useState(false)

@@ -11,7 +11,7 @@ interface CheckQuestionProps {
   onAnswer: (choice: number) => void
 }
 
-/** 개념 글 아래의 필기 문제 하나. 고르면 바로 채점하고, 고른 답은 바꿀 수 없다 */
+/** 확인 문제 장의 필기 문제 하나. 고르면 바로 채점하고, 고른 답은 바꿀 수 없다 */
 export function CheckQuestion({ question, onAnswer }: CheckQuestionProps) {
   const [selected, setSelected] = useState<number>()
   const revealed = selected !== undefined
