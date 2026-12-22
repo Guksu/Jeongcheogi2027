@@ -6,17 +6,24 @@ interface DisclosureButtonProps {
   /** 펼쳐지는 내용의 id */
   controls: string
   onToggle: () => void
+  className?: string
   children: ReactNode
 }
 
 /** 아래 내용을 펼치고 접는 버튼. 화살표 방향으로 상태를 보여 준다 */
-export function DisclosureButton({ open, controls, onToggle, children }: DisclosureButtonProps) {
+export function DisclosureButton({
+  open,
+  controls,
+  onToggle,
+  className = '',
+  children,
+}: DisclosureButtonProps) {
   return (
     <Button
       aria-expanded={open}
       aria-controls={open ? controls : undefined}
       onClick={onToggle}
-      className="flex scroll-mb-[calc(var(--bar)+1rem)] items-center justify-center gap-1"
+      className={`flex scroll-mb-[calc(var(--bar)+1rem)] items-center justify-center gap-1 whitespace-nowrap ${className}`}
     >
       {children}
       <svg

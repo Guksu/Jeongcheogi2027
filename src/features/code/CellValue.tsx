@@ -26,7 +26,7 @@ export function CellValue({ cell, onDark = false }: CellValueProps) {
   return (
     <>
       <strong className="font-bold">{text}</strong>{' '}
-      <span className={`font-sans text-xs ${quiet}`}>{CHANGE_MARK[cell.change]}</span>
+      <span className={`font-sans text-sm ${quiet}`}>{CHANGE_MARK[cell.change]}</span>
     </>
   )
 }

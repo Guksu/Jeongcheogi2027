@@ -16,6 +16,8 @@ import { useOverflowing } from './useOverflowing'
 
 /** disabled로 막으면 포커스가 사라지므로 aria-disabled로 알리고 모양만 흐리게 한다 */
 const OFF = 'aria-disabled:cursor-not-allowed aria-disabled:opacity-40'
+/** 폭 320px에서도 글자가 한 줄에 들어가게 여백을 줄인다 */
+const STEP_BUTTON = `whitespace-nowrap max-[360px]:px-3 short:min-h-10 ${OFF}`
 
 interface TraceControlsProps {
   problem: CodeProblem
@@ -55,7 +57,7 @@ export function TraceControls({
       ref={barRef}
       role="group"
       aria-label="한 줄씩 따라가기"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-300 bg-zinc-50 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-coarse:group-has-[textarea:focus]/trace:hidden [@media(max-height:500px)]:static [@media(max-height:500px)]:mt-4 [@media(max-height:500px)]:border-b"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-300 bg-zinc-50 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] short:pt-1 short:pb-[max(0.375rem,env(safe-area-inset-bottom))] pointer-coarse:group-has-[textarea:focus]/trace:hidden [@media(max-height:500px)]:static [@media(max-height:500px)]:mt-4 [@media(max-height:500px)]:border-b"
     >
       <div className="relative mx-auto max-w-3xl px-4 [@media(max-height:500px)]:px-0">
         <div role="status">
@@ -85,17 +87,17 @@ export function TraceControls({
           </Button>
         )}
         <CurrentVariables table={table} />
-        <div className="mt-1 grid grid-cols-[auto_1fr_1fr] gap-2">
+        <div className="mt-1 grid grid-cols-[auto_1fr_1fr] gap-2 short:mt-0">
           <Button
             variant="text"
-            className={`-ml-2 ${OFF}`}
+            className={`-ml-2 whitespace-nowrap short:min-h-10 ${OFF}`}
             aria-disabled={!started}
             onClick={() => move(BEFORE_START)}
           >
             처음부터
           </Button>
           <Button
-            className={OFF}
+            className={STEP_BUTTON}
             aria-disabled={!started}
             onClick={() => move(prevStep(problem, step))}
           >
@@ -103,7 +105,7 @@ export function TraceControls({
           </Button>
           <Button
             variant={isLast ? 'secondary' : 'primary'}
-            className={OFF}
+            className={STEP_BUTTON}
             aria-disabled={isLast}
             onClick={() => move(nextStep(problem, step))}
           >

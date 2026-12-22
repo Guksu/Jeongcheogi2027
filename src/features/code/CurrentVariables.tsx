@@ -31,7 +31,7 @@ export function CurrentVariables({ table }: { table: TraceTable }) {
       role="group"
       aria-label="지금 변수 값"
       tabIndex={overflowing ? 0 : undefined}
-      className="relative mt-1 h-9 overflow-x-auto overflow-y-hidden -outline-offset-2 [scrollbar-width:thin]"
+      className="relative mt-1 h-9 short:mt-0 overflow-x-auto overflow-y-hidden -outline-offset-2 [scrollbar-width:thin]"
     >
       {variables.length === 0 ? (
         <p className="text-zinc-600">

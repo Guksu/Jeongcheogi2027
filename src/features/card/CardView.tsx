@@ -7,6 +7,9 @@ import { CardAnswer } from './CardAnswer'
 import { DisclosureButton } from '../../components/DisclosureButton'
 import { RevealPanel } from './RevealPanel'
 
+/** 폭 320px에서도 글자가 한 줄에 들어가게 여백을 줄인다 */
+const NARROW = 'max-[360px]:px-3'
+
 interface CardViewProps {
   card: Flashcard
   isFirst: boolean
@@ -38,6 +41,7 @@ export function CardView({ card, isFirst, focusOnMount, onJudge, onBack }: CardV
           open={hintOpen}
           controls={`${id}-hint`}
           onToggle={() => setHintOpen(!hintOpen)}
+          className={NARROW}
         >
           초성 힌트
         </DisclosureButton>
@@ -45,6 +49,7 @@ export function CardView({ card, isFirst, focusOnMount, onJudge, onBack }: CardV
           open={analogyOpen}
           controls={`${id}-analogy`}
           onToggle={() => setAnalogyOpen(!analogyOpen)}
+          className={NARROW}
         >
           쉬운 비유
         </DisclosureButton>
