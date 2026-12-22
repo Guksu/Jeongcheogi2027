@@ -383,26 +383,30 @@ describe('원본 불변', () => {
 })
 
 describe('기본 데이터로 끝까지 복습하기', () => {
-  it('4장을 섞어 다 보고, 헷갈린 카드만 다시 볼 수 있다', () => {
+  it('기본 카드를 섞어 다 보고, 헷갈린 카드만 다시 볼 수 있다', () => {
     const all = cardData as Flashcard[]
+    const isHard = (card: Flashcard) => card.cardKind === 'sql' || card.subject === 'info-sys'
+    const hardIds = ids(all.filter(isHard))
     const picked = selectCards(all, DEFAULT_CARD_FILTER, 'all', EMPTY_PROGRESS)
-    expect(picked).toHaveLength(4)
+    expect(picked).toHaveLength(all.length)
 
     let session = startCardSession(shuffled(picked, () => 0))
     let record = EMPTY_PROGRESS
     for (let now = currentCard(session); now !== null; now = currentCard(session)) {
-      const verdict = now.cardKind === 'sql' || now.subject === 'info-sys' ? 'confused' : 'known'
+      const verdict = isHard(now) ? 'confused' : 'known'
       record = applyVerdictToProgress(record, now.id, verdict)
       session = judgeCard(session, verdict)
     }
 
     expect(isCardSessionDone(session)).toBe(true)
     const summary = summarizeCardSession(session)
-    expect(summary).toMatchObject({ total: 4, known: 2, confused: 2, remaining: 0 })
+    expect(summary).toMatchObject({
+      total: all.length,
+      known: all.length - hardIds.length,
+      confused: hardIds.length,
+      remaining: 0,
+    })
     expect(ids(summary.confusedCards)).toEqual(record.confusedCardIds)
-    expect(ids(selectCards(all, DEFAULT_CARD_FILTER, 'confused', record))).toEqual([
-      'k-exp-002',
-      'k-exp-004',
-    ])
+    expect(ids(selectCards(all, DEFAULT_CARD_FILTER, 'confused', record))).toEqual(hardIds)
   })
 })

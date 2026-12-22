@@ -12,7 +12,7 @@ export function QuestionCode({ code, label }: QuestionCodeProps) {
         role="region"
         aria-label={label ?? '문제에 딸린 코드'}
         tabIndex={0}
-        className="mt-1 overflow-x-auto rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm leading-7 [tab-size:4]"
+        className="mt-1 overflow-x-auto rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-sm leading-6 [tab-size:4]"
       >
         <code>{code.join('\n')}</code>
       </pre>
