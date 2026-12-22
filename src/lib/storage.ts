@@ -18,9 +18,16 @@ export interface Progress {
   wrongIds: string[]
   /** '헷갈림'으로 표시한 카드 id */
   confusedCardIds: string[]
+  /** 읽었다고 표시한 개념 id */
+  readConceptIds: string[]
 }
 
-export const EMPTY_PROGRESS: Progress = { bookmarks: [], wrongIds: [], confusedCardIds: [] }
+export const EMPTY_PROGRESS: Progress = {
+  bookmarks: [],
+  wrongIds: [],
+  confusedCardIds: [],
+  readConceptIds: [],
+}
 
 const KEY_IMPORTED = `${STORAGE_PREFIX}importedItems`
 const KEY_PROGRESS = `${STORAGE_PREFIX}progress`
@@ -85,6 +92,8 @@ export function loadProgress(store: KeyValueStore = defaultStore()): Progress {
     bookmarks: stringList(value?.bookmarks),
     wrongIds: stringList(value?.wrongIds),
     confusedCardIds: stringList(value?.confusedCardIds),
+    // 개념 탭이 생기기 전에 저장한 기록에는 이 칸이 없다. 그때는 빈 목록으로 본다
+    readConceptIds: stringList(value?.readConceptIds),
   }
 }
 

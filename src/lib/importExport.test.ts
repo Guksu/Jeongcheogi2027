@@ -255,18 +255,20 @@ describe('removeImportedItems', () => {
 describe('pruneProgress', () => {
   const items = freeze([card('a'), card('b'), card('c')])
 
-  it('세 목록 모두 지금 있는 문제만 남기고 기록 순서를 유지한다', () => {
+  it('문제 id 목록은 지금 있는 문제만 남기고, 읽은 개념 기록은 그대로 둔다', () => {
     const before = freeze(
       progress({
         bookmarks: ['c', 'gone', 'a'],
         wrongIds: ['gone', 'b', 'a'],
         confusedCardIds: ['b', 'constructor'],
+        readConceptIds: ['cpt-1', 'gone'],
       }),
     )
     expect(pruneProgress(before, items)).toEqual({
       bookmarks: ['c', 'a'],
       wrongIds: ['b', 'a'],
       confusedCardIds: ['b'],
+      readConceptIds: ['cpt-1', 'gone'],
     })
   })
 
@@ -336,7 +338,12 @@ describe('buildBackup, serializeBackup', () => {
     const all = ids(builtinItems)
     const backup = buildBackup(
       builtinItems,
-      { bookmarks: all, wrongIds: all.slice(0, 2), confusedCardIds: all.slice(-2) },
+      {
+        bookmarks: all,
+        wrongIds: all.slice(0, 2),
+        confusedCardIds: all.slice(-2),
+        readConceptIds: ['cpt-1'],
+      },
       now,
     )
     expect(parseBackup(serializeBackup(backup), examConfig)).toEqual({
@@ -430,13 +437,21 @@ describe('parseBackup', () => {
   it('기록에서 문자열이 아닌 값을 빼고, 겹치는 값은 첫 번째 것만 남긴다', () => {
     const list = ['b', 1, 'a', null, 'b', { id: 'c' }, 'a', '__proto__']
     const result = read(
-      backupText({ progress: { bookmarks: list, wrongIds: list, confusedCardIds: list } }),
+      backupText({
+        progress: {
+          bookmarks: list,
+          wrongIds: list,
+          confusedCardIds: list,
+          readConceptIds: list,
+        },
+      }),
     )
     const cleaned = ['b', 'a', '__proto__']
     expect(result.backup.progress).toEqual({
       bookmarks: cleaned,
       wrongIds: cleaned,
       confusedCardIds: cleaned,
+      readConceptIds: cleaned,
     })
   })
 

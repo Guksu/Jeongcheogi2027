@@ -159,7 +159,8 @@ export function removeImportedItems(importedItems: StudyItem[], ids: string[]): 
 
 /**
  * 학습 기록에서 지금 없는 문제의 id를 지운다 (문제를 지운 뒤 그 문제의 기록도 함께 지우려고 쓴다).
- * items는 지운 뒤에 남은 전체 문제(기본 + 추가)다. 세 목록 모두 items에 있는 id만 남기고 순서는 유지한다.
+ * items는 지운 뒤에 남은 전체 문제(기본 + 추가)다. 문제 id를 담은 세 목록은 items에 있는 id만 남기고 순서는 유지한다.
+ * readConceptIds는 문제가 아니라 개념의 id라서 건드리지 않는다.
  * 달라질 것이 없으면 받은 progress를 같은 참조로 돌려준다.
  */
 export function pruneProgress(progress: Progress, items: StudyItem[]): Progress {
@@ -169,6 +170,7 @@ export function pruneProgress(progress: Progress, items: StudyItem[]): Progress 
     bookmarks: keepKnown(progress.bookmarks),
     wrongIds: keepKnown(progress.wrongIds),
     confusedCardIds: keepKnown(progress.confusedCardIds),
+    readConceptIds: progress.readConceptIds,
   }
   const unchanged =
     pruned.bookmarks.length === progress.bookmarks.length &&
@@ -286,6 +288,8 @@ export function parseBackup(text: string, config: ExamConfig): BackupParseResult
         bookmarks: uniqueStrings(progress.bookmarks),
         wrongIds: uniqueStrings(progress.wrongIds),
         confusedCardIds: uniqueStrings(progress.confusedCardIds),
+        // 개념 탭이 생기기 전의 백업에는 이 칸이 없다. 그때는 빈 목록이 된다
+        readConceptIds: uniqueStrings(progress.readConceptIds),
       },
     },
     droppedItems: errors,

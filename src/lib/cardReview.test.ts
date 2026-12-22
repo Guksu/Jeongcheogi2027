@@ -353,6 +353,7 @@ describe('applyVerdictToProgress', () => {
       bookmarks: ['a'],
       wrongIds: ['a', 'w'],
       confusedCardIds: [],
+      readConceptIds: [],
     })
     expect(applyVerdictToProgress(before, 'b', 'confused')).toMatchObject({
       bookmarks: ['a'],

@@ -70,14 +70,24 @@ describe('학습 기록 저장', () => {
 
   it('저장한 것을 그대로 읽는다', () => {
     const store = fakeStore()
-    const progress = { bookmarks: ['a'], wrongIds: ['b', 'c'], confusedCardIds: [] }
+    const progress = {
+      bookmarks: ['a'],
+      wrongIds: ['b', 'c'],
+      confusedCardIds: [],
+      readConceptIds: ['cpt-1'],
+    }
     saveProgress(progress, store)
     expect(loadProgress(store)).toEqual(progress)
   })
 
   it('빠진 항목은 빈 목록으로 채운다', () => {
     const store = fakeStore({ [`${STORAGE_PREFIX}progress`]: JSON.stringify({ bookmarks: ['a'] }) })
-    expect(loadProgress(store)).toEqual({ bookmarks: ['a'], wrongIds: [], confusedCardIds: [] })
+    expect(loadProgress(store)).toEqual({
+      bookmarks: ['a'],
+      wrongIds: [],
+      confusedCardIds: [],
+      readConceptIds: [],
+    })
   })
 
   it('기록을 지워도 임포트한 문제는 남는다', () => {

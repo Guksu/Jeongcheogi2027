@@ -83,10 +83,40 @@ export interface Flashcard extends BaseItem {
 
 export type StudyItem = WrittenQuestion | CodeProblem | Flashcard
 
+/** 개념 글의 용어 풀이 한 줄 */
+export interface ConceptTerm {
+  term: string
+  meaning: string
+}
+
+/** 개념 탭의 글 하나 */
+export interface Concept {
+  id: string
+  /** exam_config.json의 과목 id */
+  subject: string
+  /** 그 과목의 주요항목 이름 (exam_config.json의 units 가운데 하나) */
+  unit: string
+  title: string
+  /** 한 줄 요약 */
+  summary: string
+  /** 쉬운 설명. 문단 하나가 배열의 한 칸 */
+  body: string[]
+  /** 용어 풀이 (없으면 빈 배열) */
+  terms: ConceptTerm[]
+  /** 일상에 빗댄 예시나 비유 */
+  example: string
+  /** 시험에서 묻는 방식이나 외우는 요령 */
+  examTip: string
+  /** 이 개념과 이어지는 문제의 topic (글자가 정확히 같아야 한다) */
+  topics: string[]
+}
+
 export interface SubjectConfig {
   id: string
   name: string
   questionCount: number
+  /** 출제기준의 주요항목 이름 (출제기준에 적힌 순서) */
+  units: string[]
 }
 
 export interface ExamConfig {
