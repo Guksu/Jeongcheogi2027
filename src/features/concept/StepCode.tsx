@@ -11,7 +11,7 @@ export function StepCode({ code, label }: StepCodeProps) {
       role="region"
       aria-label={label}
       tabIndex={0}
-      className="overflow-x-auto rounded-xl bg-fill p-4 font-mono text-sm leading-6 [tab-size:4]"
+      className="overflow-x-auto rounded-xl bg-fill p-4 font-mono text-sub [tab-size:4]"
     >
       <code>{code}</code>
     </pre>

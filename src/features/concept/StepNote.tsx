@@ -11,8 +11,8 @@ export function StepNote({ note }: { note: ConceptStepNote }) {
   return (
     // 상자와 글 속 코드의 바탕색이 같아 코드가 묻히므로 여기서만 흰 바탕을 준다
     <div className="rounded-xl bg-fill p-4 [&_code]:bg-surface">
-      <p className="text-sm font-bold text-ink-sub">{NOTE_LABEL[note.kind]}</p>
-      <p className="mt-1 whitespace-pre-wrap">
+      <p className="text-caption font-semibold text-ink-sub">{NOTE_LABEL[note.kind]}</p>
+      <p className="mt-1 text-sub whitespace-pre-wrap">
         <RichText text={note.text} />
       </p>
     </div>

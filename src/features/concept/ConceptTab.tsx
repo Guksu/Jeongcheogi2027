@@ -92,9 +92,9 @@ export function ConceptTab() {
           concept={concept}
           concepts={builtinConcepts}
           items={items}
+          readIds={readIds}
           page={page}
           onPageChange={setPage}
-          isRead={readIds.includes(concept.id)}
           onReadChange={(read) =>
             updateProgress((current) => setConceptRead(current, concept.id, read))
           }

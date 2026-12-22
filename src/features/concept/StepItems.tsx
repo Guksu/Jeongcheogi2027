@@ -16,15 +16,15 @@ export function StepItems({ items, ordered }: StepItemsProps) {
       {items.map(({ term, meaning }, i) => (
         <li key={i} className="flex gap-3">
           {ordered && (
-            <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-fill-strong text-sm font-bold text-ink-sub tabular-nums">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sub font-semibold text-accent tabular-nums">
               {i + 1}
             </span>
           )}
           <div className="min-w-0">
-            <p className="font-bold">
+            <p className="font-semibold">
               <RichText text={term} />
             </p>
-            <p className="whitespace-pre-wrap text-ink-sub">
+            <p className="mt-0.5 leading-[1.6875rem] whitespace-pre-wrap">
               <RichText text={meaning} />
             </p>
           </div>

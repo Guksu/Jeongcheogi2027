@@ -28,8 +28,8 @@ export function UnitSection({ group, readIds, open, onToggle, onOpen }: UnitSect
             onClick={onToggle}
             className="flex min-h-11 w-full items-center justify-between gap-4 text-left after:absolute after:inset-0"
           >
-            <span className="min-w-0 text-lg font-bold">{group.unit}</span>
-            <span className="flex shrink-0 items-center gap-1 text-ink-sub">
+            <span className="min-w-0 text-title-4 font-bold">{group.unit}</span>
+            <span className="flex shrink-0 items-center gap-1 text-sub text-ink-sub">
               <span className="tabular-nums">
                 <span className="sr-only">읽음 </span>
                 {group.read} / {group.concepts.length}
@@ -59,10 +59,11 @@ export function UnitSection({ group, readIds, open, onToggle, onOpen }: UnitSect
 
       {open && (
         <ul id={listId} className="mt-4 -mb-3 divide-y divide-line">
-          {group.concepts.map((concept) => (
+          {group.concepts.map((concept, i) => (
             <li key={concept.id}>
               <ConceptRow
                 concept={concept}
+                number={i + 1}
                 isRead={readIds.includes(concept.id)}
                 onOpen={() => onOpen(concept.id)}
               />

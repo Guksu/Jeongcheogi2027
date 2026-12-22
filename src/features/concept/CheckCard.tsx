@@ -12,7 +12,7 @@ export function CheckCard({ card }: { card: Flashcard }) {
   return (
     <>
       <ItemMeta item={card} />
-      <h5 className="mt-2 text-lg font-semibold whitespace-pre-wrap">{card.question}</h5>
+      <h5 className="mt-2 text-title-4 font-semibold whitespace-pre-wrap">{card.question}</h5>
       <DisclosureButton
         open={open}
         controls={`${id}-answer`}

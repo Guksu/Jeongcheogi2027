@@ -7,10 +7,11 @@ interface PageProgressProps {
   onSelect: (page: number) => void
 }
 
-/** 장 수만큼 나뉜 진행 막대. 칸을 누르면 그 장으로 간다 */
+/** 장 수만큼 나뉜 진행 막대. 칸을 누르면 그 장으로 간다. 더 넓은 화면에서는 StepNav가 대신한다 */
 export function PageProgress({ pages, page, onSelect }: PageProgressProps) {
   return (
-    <nav aria-label="읽는 단계" className="mt-2">
+    // 누르는 영역의 위쪽이 비어 보이므로 제목 덩어리의 아래 여백과 겹친다
+    <nav aria-label="읽는 단계" className="-mt-6 mb-2 xl:hidden">
       <ol className="flex">
         {pages.map(({ label }, i) => (
           <li key={i} className="min-w-0 flex-1">
@@ -23,18 +24,12 @@ export function PageProgress({ pages, page, onSelect }: PageProgressProps) {
               className="flex h-11 w-full items-end rounded-md px-0.5 pb-2"
             >
               <span
-                className={`h-1.5 w-full rounded-full ${i <= page ? 'bg-accent' : 'bg-fill-strong'}`}
+                className={`h-1.5 w-full rounded-full ${i <= page ? 'bg-accent' : 'bg-track'}`}
               />
             </button>
           </li>
         ))}
       </ol>
-      <div className="flex justify-between gap-4 px-0.5 text-sm text-ink-mute">
-        <p className="tabular-nums">
-          {page + 1} / {pages.length}
-        </p>
-        <p className="max-sm:hidden">← → 키로 넘길 수 있어요</p>
-      </div>
     </nav>
   )
 }

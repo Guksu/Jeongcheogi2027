@@ -2,27 +2,36 @@ import type { Concept } from '../../lib/types'
 
 interface ConceptRowProps {
   concept: Concept
+  /** 주요항목 안의 순서 (1부터) */
+  number: number
   isRead: boolean
   onOpen: () => void
 }
 
 /** 목록의 개념 한 줄. 줄 전체가 눌린다 */
-export function ConceptRow({ concept, isRead, onOpen }: ConceptRowProps) {
+export function ConceptRow({ concept, number, isRead, onOpen }: ConceptRowProps) {
   return (
     <button
       type="button"
       data-concept-id={concept.id}
       onClick={onOpen}
-      className="group flex min-h-11 w-full items-center justify-between gap-4 py-4 text-left"
+      className="group flex min-h-11 w-full items-center justify-between gap-4 py-3 text-left"
     >
-      <span className="min-w-0">
-        <span className="block font-semibold underline-offset-4 group-hover:underline">
-          {concept.title}
+      <span className="flex min-w-0 items-baseline gap-3">
+        <span aria-hidden="true" className="w-6 shrink-0 text-sub text-ink-mute tabular-nums">
+          {String(number).padStart(2, '0')}
         </span>
-        <span className="mt-1 block text-ink-sub">{concept.summary}</span>
+        <span className="min-w-0">
+          <span className="block font-semibold underline-offset-4 group-hover:underline">
+            {concept.title}
+          </span>
+          <span className="mt-0.5 line-clamp-2 max-w-[44rem] text-sub text-ink-sub">
+            {concept.summary}
+          </span>
+        </span>
       </span>
       <span
-        className={`flex shrink-0 items-center gap-1 text-sm font-semibold ${
+        className={`flex shrink-0 items-center gap-1 text-sub font-semibold ${
           isRead ? 'text-accent' : 'text-ink-mute'
         }`}
       >

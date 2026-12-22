@@ -25,7 +25,7 @@ export function CheckQuestion({ question, onAnswer }: CheckQuestionProps) {
   return (
     <>
       <ItemMeta item={question} />
-      <h5 className="mt-2 text-lg font-semibold whitespace-pre-wrap">{question.question}</h5>
+      <h5 className="mt-2 text-title-4 font-semibold whitespace-pre-wrap">{question.question}</h5>
       {question.code && <QuestionCode code={question.code} label={question.codeLabel} />}
       <ChoiceList
         question={question}
