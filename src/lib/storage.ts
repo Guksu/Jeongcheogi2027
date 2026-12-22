@@ -1,0 +1,93 @@
+import type { StudyItem } from './types'
+
+/** 키 앞에 붙는 이름. 저장 형태가 바뀌면 v 숫자를 올린다 */
+export const STORAGE_PREFIX = 'jcg2027:v1:'
+
+/** localStorage에서 실제로 쓰는 기능만 추린 것 (테스트에서 가짜로 바꿔 끼울 수 있다) */
+export interface KeyValueStore {
+  getItem(key: string): string | null
+  setItem(key: string, value: string): void
+  removeItem(key: string): void
+}
+
+/** 학습 기록 */
+export interface Progress {
+  /** 북마크한 문제 id */
+  bookmarks: string[]
+  /** 틀린 필기 문제 id */
+  wrongIds: string[]
+  /** '헷갈림'으로 표시한 카드 id */
+  confusedCardIds: string[]
+}
+
+export const EMPTY_PROGRESS: Progress = { bookmarks: [], wrongIds: [], confusedCardIds: [] }
+
+const KEY_IMPORTED = `${STORAGE_PREFIX}importedItems`
+const KEY_PROGRESS = `${STORAGE_PREFIX}progress`
+
+function defaultStore(): KeyValueStore {
+  return window.localStorage
+}
+
+function readJson<T>(store: KeyValueStore, key: string, fallback: T): T {
+  try {
+    const raw = store.getItem(key)
+    return raw === null ? fallback : (JSON.parse(raw) as T)
+  } catch {
+    // 저장된 값이 깨졌거나 저장소를 쓸 수 없으면 기본값으로 동작한다
+    return fallback
+  }
+}
+
+function writeJson(store: KeyValueStore, key: string, value: unknown): boolean {
+  try {
+    store.setItem(key, JSON.stringify(value))
+    return true
+  } catch {
+    // 용량 초과나 사생활 보호 모드에서는 저장에 실패할 수 있다
+    return false
+  }
+}
+
+function stringList(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []
+}
+
+/** 임포트 탭으로 넣은 문제 */
+export function loadImportedItems(store: KeyValueStore = defaultStore()): StudyItem[] {
+  const value = readJson<unknown>(store, KEY_IMPORTED, [])
+  return Array.isArray(value) ? (value as StudyItem[]) : []
+}
+
+export function saveImportedItems(
+  items: StudyItem[],
+  store: KeyValueStore = defaultStore(),
+): boolean {
+  return writeJson(store, KEY_IMPORTED, items)
+}
+
+export function clearImportedItems(store: KeyValueStore = defaultStore()): void {
+  store.removeItem(KEY_IMPORTED)
+}
+
+export function loadProgress(store: KeyValueStore = defaultStore()): Progress {
+  const value = readJson<Partial<Progress> | null>(store, KEY_PROGRESS, null)
+  return {
+    bookmarks: stringList(value?.bookmarks),
+    wrongIds: stringList(value?.wrongIds),
+    confusedCardIds: stringList(value?.confusedCardIds),
+  }
+}
+
+export function saveProgress(progress: Progress, store: KeyValueStore = defaultStore()): boolean {
+  return writeJson(store, KEY_PROGRESS, progress)
+}
+
+export function clearProgress(store: KeyValueStore = defaultStore()): void {
+  store.removeItem(KEY_PROGRESS)
+}
+
+/** 목록에 id가 있으면 빼고, 없으면 넣는다 (북마크 켜기/끄기 등에 쓴다) */
+export function toggleId(list: string[], id: string): string[] {
+  return list.includes(id) ? list.filter((v) => v !== id) : [...list, id]
+}

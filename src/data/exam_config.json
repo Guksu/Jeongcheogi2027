@@ -1,0 +1,24 @@
+{
+  "version": "2027",
+  "appliesFrom": "2027-01-01",
+  "appliesTo": "2029-12-31",
+  "verified": false,
+  "note": "과목명과 문항 수는 2차 자료 기준입니다. 큐넷 출제기준 원문과 대조한 뒤 verified를 true로 바꿉니다.",
+  "written": {
+    "subjects": [
+      { "id": "sw-dev", "name": "소프트웨어 개발", "questionCount": 20 },
+      { "id": "db", "name": "데이터베이스 구축", "questionCount": 20 },
+      { "id": "prog-lang", "name": "프로그래밍 언어 활용", "questionCount": 20 },
+      { "id": "info-sys", "name": "정보시스템 구축관리", "questionCount": 20 }
+    ],
+    "durationMinutes": 120,
+    "subjectFailBelowPercent": 40,
+    "passAveragePercent": 60,
+    "minQuestionsForVerdict": 5
+  },
+  "practical": {
+    "subjectName": "정보처리 실무",
+    "durationMinutes": 150,
+    "passPercent": 60
+  }
+}
