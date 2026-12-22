@@ -4,7 +4,7 @@ import type { CardVerdict } from '../../lib/cardReview'
 import type { Flashcard } from '../../lib/types'
 import { CardActions } from './CardActions'
 import { CardAnswer } from './CardAnswer'
-import { DisclosureButton } from './DisclosureButton'
+import { DisclosureButton } from '../../components/DisclosureButton'
 import { RevealPanel } from './RevealPanel'
 
 interface CardViewProps {

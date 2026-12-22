@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CardTab } from './features/card/CardTab'
 import { CodeTab } from './features/code/CodeTab'
+import { ImportTab } from './features/import/ImportTab'
 import { WrittenTab } from './features/written/WrittenTab'
 import { examConfig } from './lib/examConfig'
 
@@ -13,7 +14,7 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id']
 
-/** 탭 틀. 문제 추가 화면은 다음 단계에서 만든다 */
+/** 탭 틀 */
 export default function App() {
   const [tab, setTab] = useState<TabId>('written')
 
@@ -52,7 +53,7 @@ export default function App() {
       </nav>
 
       <main className="pt-8">
-        {/* 다른 탭을 보고 와도 풀던 문제가 남아 있도록 만든 화면은 숨기기만 한다 */}
+        {/* 다른 탭을 보고 와도 풀던 문제와 붙여 넣은 글이 남아 있도록 화면을 숨기기만 한다 */}
         <div
           role="tabpanel"
           id="panel-written"
@@ -67,12 +68,14 @@ export default function App() {
         <div role="tabpanel" id="panel-card" aria-labelledby="tab-card" hidden={tab !== 'card'}>
           <CardTab />
         </div>
-        {tab === 'import' && (
-          <div role="tabpanel" id="panel-import" aria-labelledby="tab-import">
-            <h2 className="text-xl font-semibold">문제 추가</h2>
-            <p className="mt-2 text-zinc-600">이 화면은 다음 단계에서 만듭니다.</p>
-          </div>
-        )}
+        <div
+          role="tabpanel"
+          id="panel-import"
+          aria-labelledby="tab-import"
+          hidden={tab !== 'import'}
+        >
+          <ImportTab />
+        </div>
       </main>
     </div>
   )

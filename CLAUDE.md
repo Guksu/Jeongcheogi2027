@@ -23,10 +23,10 @@ npm run build      # 타입 검사 + 빌드
 
 ```
 src/data/        시험 설정과 기본 문제 데이터(JSON)
-src/lib/         타입, 검증, 저장소, 병합·필터, 채점, CBT·코드 추적·카드 복습 규칙 (화면과 분리된 순수 로직)
+src/lib/         타입, 검증, 저장소, 병합·필터, 채점, CBT·코드 추적·카드 복습·문제 추가와 백업 규칙 (화면과 분리된 순수 로직)
 src/hooks/       학습 기록·문제 목록·시계 훅 (여러 탭이 함께 쓴다)
 src/components/  여러 탭이 함께 쓰는 작은 부품 (버튼, 선택 묶음, 확인창 등)
-src/features/    탭별 화면 (written = 필기 CBT, code = 코드 트레이서, card = 플래시카드)
+src/features/    탭별 화면 (written = 필기 CBT, code = 코드 트레이서, card = 플래시카드, import = 문제 추가·백업)
 src/App.tsx      탭 틀
 ```
 

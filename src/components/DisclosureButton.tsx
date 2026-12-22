@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Button } from '../../components/Button'
+import { Button } from './Button'
 
 interface DisclosureButtonProps {
   open: boolean
