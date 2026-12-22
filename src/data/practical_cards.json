@@ -27,7 +27,7 @@
     "answer": "HAVING",
     "keywords": ["GROUP BY", "COUNT", "집계 함수", "WHERE와 차이"],
     "chosungHint": "H로 시작하는 6글자",
-    "analogy": "WHERE는 조를 짜기 전에 한 명씩 걸러 내는 문지기이고, HAVING은 조를 다 짠 뒤에 조 단위로 걸러 내는 심사위원입니다."
+    "analogy": "WHERE가 조를 짜기 전에 한 명씩 걸러 내는 문지기라면, 이 절은 조를 다 짠 뒤에 조 단위로 걸러 내는 심사위원입니다."
   },
   {
     "id": "k-exp-003",
