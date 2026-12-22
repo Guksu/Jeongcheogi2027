@@ -116,6 +116,8 @@ export interface ConceptStep {
   items?: ConceptStepItem[]
   /** items의 순서에 뜻이 있으면 true (번호를 붙여 보여 준다) */
   ordered?: boolean
+  /** 번호 목록이 앞 단계에서 이어질 때의 시작 번호 (2 이상의 정수). ordered가 true일 때만 쓴다 */
+  start?: number
   /** 코드나 SQL. 줄바꿈과 들여쓰기를 그대로, 고정폭으로 보여 준다. 꾸밈 태그를 해석하지 않는다 */
   code?: string
   note?: ConceptStepNote

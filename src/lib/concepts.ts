@@ -310,7 +310,7 @@ function checkStep(step: unknown, at: string, isLast: boolean, report: Report): 
   }
   checkPlain(step.title, `${at}.title`, report)
 
-  const { body, items, ordered, code, note } = step
+  const { body, items, ordered, start, code, note } = step
   if (!Array.isArray(body)) {
     report(`${at}.body`, '문자열 배열이어야 합니다(없으면 []).')
   } else {
@@ -324,6 +324,13 @@ function checkStep(step: unknown, at: string, isLast: boolean, report: Report): 
     report(`${at}.ordered`, 'true만 쓸 수 있습니다(아니면 칸을 뺍니다).')
   } else if (ordered === true && items === undefined) {
     report(`${at}.ordered`, 'items가 있을 때만 쓸 수 있습니다.')
+  }
+  if (start !== undefined) {
+    if (typeof start !== 'number' || !Number.isInteger(start) || start < 2) {
+      report(`${at}.start`, '2 이상의 정수여야 합니다(1부터면 칸을 뺍니다).')
+    } else if (ordered !== true) {
+      report(`${at}.start`, 'ordered가 true일 때만 쓸 수 있습니다.')
+    }
   }
   if (code !== undefined && !isText(code)) report(`${at}.code`, NEEDS_TEXT)
   if (note !== undefined) checkNote(note, `${at}.note`, report)
@@ -372,6 +379,7 @@ function checkTopics(topics: unknown, itemTopics: Set<string>, report: Report): 
  *   - body: 빈 값이 아닌 문자열의 배열(비어도 된다).
  *   - items(선택): 1개 이상 든 배열. 각 칸은 term과 meaning이 빈 값이 아닌 문자열.
  *   - ordered(선택): true만 쓸 수 있고, items가 있어야 한다.
+ *   - start(선택): 2 이상의 정수. ordered가 true여야 한다(번호 목록이 앞 단계에서 이어질 때).
  *   - code(선택): 빈 값이 아닌 문자열.
  *   - note(선택): kind가 'note' 또는 'caution', text가 빈 값이 아닌 문자열.
  *   - body·items·code 가운데 하나는 있어야 한다(셋 다 없으면 보여 줄 것이 없다).

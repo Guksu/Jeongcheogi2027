@@ -43,7 +43,9 @@ export function StepPage({ step, label, position, headingRef }: StepPageProps) {
             ))}
           </div>
         )}
-        {step.items && <StepItems items={step.items} ordered={step.ordered === true} />}
+        {step.items && (
+          <StepItems items={step.items} ordered={step.ordered === true} start={step.start} />
+        )}
         {step.code !== undefined && <StepCode code={step.code} label={`${step.title} 코드`} />}
         {step.note && <StepNote note={step.note} />}
       </div>

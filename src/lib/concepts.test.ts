@@ -19,6 +19,7 @@ import {
 } from './concepts'
 import { examConfig } from './examConfig'
 import { builtinItems } from './questionBank'
+import { stepHeight, stepRoom } from './stepHeight'
 import { EMPTY_PROGRESS, type Progress } from './storage'
 import type {
   CodeProblem,
@@ -622,6 +623,15 @@ describe('checkConcepts', () => {
     expect(places(checkStepFields({ ordered: true }))).toEqual(['steps[0].ordered'])
   })
 
+  it('start는 2 이상의 정수이고, ordered가 true일 때만 쓸 수 있다', () => {
+    const items = [{ term: '용어', meaning: '뜻' }]
+    expect(checkStepFields({ items, ordered: true, start: 4 })).toEqual([])
+    for (const start of [1, 0, 2.5, '4', null]) {
+      expect(places(checkStepFields({ items, ordered: true, start }))).toEqual(['steps[0].start'])
+    }
+    expect(places(checkStepFields({ items, start: 4 }))).toEqual(['steps[0].start'])
+  })
+
   it('code는 빈 값이 아닌 문자열이어야 한다', () => {
     for (const value of [null, '', ' \n', ['x']]) {
       expect(places(checkStepFields({ code: value }))).toEqual(['steps[0].code'])
@@ -776,5 +786,14 @@ describe('기본 개념 데이터', () => {
       return steps[0].kind !== 'meaning' || !steps.some((s) => s.kind === 'example')
     })
     expect(ids(wrong)).toEqual([])
+  })
+
+  it('기본 개념의 단계는 좁은 화면(375×812) 한 장에 들어간다', () => {
+    const tall = builtinConcepts.flatMap((concept) =>
+      concept.steps.flatMap((step, i) =>
+        stepHeight(step) > stepRoom(concept, i) ? [`${concept.id} steps[${i}] ${step.title}`] : [],
+      ),
+    )
+    expect(tall).toEqual([])
   })
 })
