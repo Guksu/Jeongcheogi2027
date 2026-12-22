@@ -1,14 +1,15 @@
 import { useId, useState } from 'react'
 import { CardAnswer } from '../../components/CardAnswer'
+import { DisclosureButton } from '../../components/DisclosureButton'
 import { ItemMeta } from '../../components/ItemMeta'
+import { Surface } from '../../components/Surface'
 import type { CardVerdict } from '../../lib/cardReview'
 import type { Flashcard } from '../../lib/types'
 import { CardActions } from './CardActions'
-import { DisclosureButton } from '../../components/DisclosureButton'
 import { RevealPanel } from './RevealPanel'
 
-/** 폭 320px에서도 글자가 한 줄에 들어가게 여백을 줄인다 */
-const NARROW = 'max-[360px]:px-3'
+/** 폭 320px에서도 글자가 한 줄에 들어가게 여백과 글자를 줄인다 */
+const NARROW = 'max-sm:px-2 max-[360px]:text-sm'
 
 interface CardViewProps {
   card: Flashcard
@@ -27,55 +28,57 @@ export function CardView({ card, isFirst, focusOnMount, onJudge, onBack }: CardV
   const [analogyOpen, setAnalogyOpen] = useState(false)
 
   return (
-    <div>
-      <ItemMeta item={card} />
-      <h3
-        id={`${id}-question`}
-        className="mt-3 text-xl font-semibold whitespace-pre-wrap sm:text-2xl"
-      >
-        {card.question}
-      </h3>
-
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        <DisclosureButton
-          open={hintOpen}
-          controls={`${id}-hint`}
-          onToggle={() => setHintOpen(!hintOpen)}
-          className={NARROW}
+    <>
+      <Surface>
+        <ItemMeta item={card} />
+        <h3
+          id={`${id}-question`}
+          className="mt-3 text-xl font-bold whitespace-pre-wrap sm:text-2xl"
         >
-          초성 힌트
-        </DisclosureButton>
-        <DisclosureButton
-          open={analogyOpen}
-          controls={`${id}-analogy`}
-          onToggle={() => setAnalogyOpen(!analogyOpen)}
-          className={NARROW}
-        >
-          쉬운 비유
-        </DisclosureButton>
-      </div>
+          {card.question}
+        </h3>
 
-      {/* 정답은 비유가 길어도 바로 보이게 맨 위에 둔다. 포커스가 옮겨 간 '알겠음'이 이 내용을 읽어 준다 */}
-      {answerOpen && (
-        <RevealPanel id={`${id}-answer`}>
-          <CardAnswer card={card} />
-        </RevealPanel>
-      )}
-      {/* 새로 펼친 내용을 스크린 리더가 읽는다 */}
-      <div aria-live="polite">
-        {hintOpen && (
-          <RevealPanel id={`${id}-hint`}>
-            <p className="text-sm text-zinc-600">초성 힌트</p>
-            <p className="whitespace-pre-wrap">{card.chosungHint}</p>
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <DisclosureButton
+            open={hintOpen}
+            controls={`${id}-hint`}
+            onToggle={() => setHintOpen(!hintOpen)}
+            className={NARROW}
+          >
+            초성 힌트
+          </DisclosureButton>
+          <DisclosureButton
+            open={analogyOpen}
+            controls={`${id}-analogy`}
+            onToggle={() => setAnalogyOpen(!analogyOpen)}
+            className={NARROW}
+          >
+            쉬운 비유
+          </DisclosureButton>
+        </div>
+
+        {/* 정답은 비유가 길어도 바로 보이게 맨 위에 둔다. 포커스가 옮겨 간 '알겠음'이 이 내용을 읽어 준다 */}
+        {answerOpen && (
+          <RevealPanel id={`${id}-answer`}>
+            <CardAnswer card={card} />
           </RevealPanel>
         )}
-        {analogyOpen && (
-          <RevealPanel id={`${id}-analogy`}>
-            <p className="text-sm text-zinc-600">쉬운 비유</p>
-            <p className="whitespace-pre-wrap">{card.analogy}</p>
-          </RevealPanel>
-        )}
-      </div>
+        {/* 새로 펼친 내용을 스크린 리더가 읽는다 */}
+        <div aria-live="polite">
+          {hintOpen && (
+            <RevealPanel id={`${id}-hint`}>
+              <p className="text-sm text-ink-mute">초성 힌트</p>
+              <p className="whitespace-pre-wrap">{card.chosungHint}</p>
+            </RevealPanel>
+          )}
+          {analogyOpen && (
+            <RevealPanel id={`${id}-analogy`}>
+              <p className="text-sm text-ink-mute">쉬운 비유</p>
+              <p className="whitespace-pre-wrap">{card.analogy}</p>
+            </RevealPanel>
+          )}
+        </div>
+      </Surface>
 
       <CardActions
         answerOpen={answerOpen}
@@ -87,6 +90,6 @@ export function CardView({ card, isFirst, focusOnMount, onJudge, onBack }: CardV
         onJudge={onJudge}
         onBack={onBack}
       />
-    </div>
+    </>
   )
 }

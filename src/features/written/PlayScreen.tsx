@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnswerResult } from '../../components/AnswerResult'
 import { BookmarkButton } from '../../components/BookmarkButton'
+import { BottomBar } from '../../components/BottomBar'
 import { Button } from '../../components/Button'
 import { ChoiceList } from '../../components/ChoiceList'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ItemMeta } from '../../components/ItemMeta'
 import { QuestionCode } from '../../components/QuestionCode'
+import { Surface } from '../../components/Surface'
+import { useImmersive } from '../../hooks/useImmersive'
 import { useNow } from '../../hooks/useNow'
 import { isRevealed, isTimeUp, unansweredCount } from '../../lib/quizSession'
 import type { QuizSession } from '../../lib/quizSession'
@@ -31,6 +34,7 @@ export function PlayScreen({
   onFinish,
   onQuit,
 }: PlayScreenProps) {
+  useImmersive(true)
   const now = useNow()
   const [confirming, setConfirming] = useState<'submit' | 'quit' | null>(null)
   const questionRef = useRef<HTMLHeadingElement>(null)
@@ -72,59 +76,49 @@ export function PlayScreen({
 
   return (
     <section>
-      <PlayHeader session={session} now={now} />
+      <PlayHeader session={session} now={now} onQuit={requestQuit} />
 
-      <div className="mt-6 flex items-start justify-between gap-4">
-        <ItemMeta item={question} />
-        <BookmarkButton
-          pressed={bookmarks.includes(question.id)}
-          onToggle={() => onToggleBookmark(question.id)}
-        />
-      </div>
+      <Surface>
+        <div className="flex items-start justify-between gap-4">
+          <ItemMeta item={question} />
+          <BookmarkButton
+            pressed={bookmarks.includes(question.id)}
+            onToggle={() => onToggleBookmark(question.id)}
+          />
+        </div>
 
-      <h3
-        ref={questionRef}
-        tabIndex={-1}
-        className="mt-3 scroll-mt-48 text-lg font-semibold whitespace-pre-wrap outline-none"
-      >
-        {question.question}
-      </h3>
-      {question.code && <QuestionCode code={question.code} label={question.codeLabel} />}
-
-      <ChoiceList
-        key={question.id}
-        question={question}
-        selected={selected}
-        revealed={revealed}
-        answerIsFinal={!isMock}
-        onSelect={(choice) => onAnswer(question.id, choice)}
-      />
-
-      <AnswerResult question={question} selected={selected} revealed={revealed} heading="h4" />
-
-      <div className="mt-8 grid grid-cols-2 gap-2">
-        <Button disabled={currentIndex === 0} onClick={() => onGoTo(currentIndex - 1)}>
-          이전
-        </Button>
-        <Button
-          variant={isLast ? 'secondary' : 'primary'}
-          disabled={isLast}
-          onClick={() => onGoTo(currentIndex + 1)}
+        <h3
+          ref={questionRef}
+          tabIndex={-1}
+          className="mt-3 scroll-mt-48 text-lg font-semibold whitespace-pre-wrap outline-none"
         >
-          다음
-        </Button>
-      </div>
+          {question.question}
+        </h3>
+        {question.code && <QuestionCode code={question.code} label={question.codeLabel} />}
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <Button variant="text" onClick={requestQuit}>
-          그만두기
-        </Button>
-        <Button variant={isLast ? 'primary' : 'secondary'} onClick={requestFinish}>
-          {isMock ? '제출하기' : '끝내고 결과 보기'}
-        </Button>
-      </div>
+        <ChoiceList
+          key={question.id}
+          question={question}
+          selected={selected}
+          revealed={revealed}
+          answerIsFinal={!isMock}
+          onSelect={(choice) => onAnswer(question.id, choice)}
+        />
 
-      <QuestionNav session={session} onGoTo={onGoTo} />
+        <AnswerResult question={question} selected={selected} revealed={revealed} heading="h4" />
+      </Surface>
+
+      <Button
+        variant={isLast ? 'primary' : 'secondary'}
+        className="mt-4 w-full"
+        onClick={requestFinish}
+      >
+        {isMock ? '제출하기' : '끝내고 결과 보기'}
+      </Button>
+
+      <Surface className="mt-4">
+        <QuestionNav session={session} onGoTo={onGoTo} />
+      </Surface>
 
       {confirming === 'submit' && (
         <ConfirmDialog
@@ -146,6 +140,20 @@ export function PlayScreen({
           onConfirm={onQuit}
         />
       )}
+
+      {/* 마지막 문제에서도 '다음' 자리에 제출 버튼을 두지 않는다. 연달아 누르다 제출되지 않게 한다 */}
+      <BottomBar className="grid grid-cols-2 gap-2">
+        <Button disabled={currentIndex === 0} onClick={() => onGoTo(currentIndex - 1)}>
+          이전
+        </Button>
+        <Button
+          variant={isLast ? 'secondary' : 'primary'}
+          disabled={isLast}
+          onClick={() => onGoTo(currentIndex + 1)}
+        >
+          다음
+        </Button>
+      </BottomBar>
     </section>
   )
 }

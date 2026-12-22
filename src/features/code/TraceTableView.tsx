@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { Surface } from '../../components/Surface'
 import type { TraceTable } from '../../lib/codeTrace'
 import { CellValue } from './CellValue'
 import { keepVisibleX } from './keepVisible'
@@ -20,10 +21,10 @@ export function TraceTableView({ table }: { table: TraceTable }) {
   }, [lastStep])
 
   return (
-    <section className="mt-8">
-      <h3 className="font-semibold">변수 표</h3>
+    <Surface as="section" className="mt-4">
+      <h3 className="text-xl font-bold">변수 표</h3>
       {rows.length === 0 ? (
-        <p className="mt-1 text-zinc-600">
+        <p className="mt-1 text-ink-sub">
           '다음 줄'을 누를 때마다 그 줄을 실행한 뒤의 변수 값이 한 줄씩 쌓입니다.
         </p>
       ) : (
@@ -38,8 +39,8 @@ export function TraceTableView({ table }: { table: TraceTable }) {
             {/* 머리칸을 붙여 두려면 테두리를 겹치지 않아야 한다 (border-separate) */}
             <table className="min-w-full border-separate border-spacing-0 text-left text-sm">
               <caption className="sr-only">단계마다 그 줄을 실행한 뒤의 변수 값</caption>
-              <thead className="text-zinc-600">
-                <tr className="*:sticky *:top-0 *:border-b *:border-zinc-300 *:bg-zinc-50 *:py-2 *:font-medium *:whitespace-nowrap">
+              <thead className="text-ink-sub">
+                <tr className="*:sticky *:top-0 *:border-b *:border-line-strong *:bg-surface *:py-2 *:font-medium *:whitespace-nowrap">
                   <th scope="col" className="left-0 z-20 px-3">
                     단계
                   </th>
@@ -60,11 +61,16 @@ export function TraceTableView({ table }: { table: TraceTable }) {
                     <tr
                       key={row.stepIndex}
                       aria-current={isCurrent ? 'step' : undefined}
-                      className={`*:border-b *:border-zinc-200 *:px-3 *:py-2 *:whitespace-pre ${
-                        isCurrent ? 'bg-zinc-900 text-white' : 'bg-zinc-50'
+                      className={`*:border-b *:border-line *:px-3 *:py-2 *:whitespace-pre ${
+                        isCurrent ? 'bg-accent-soft' : 'bg-surface'
                       }`}
                     >
-                      <th scope="row" className="sticky left-0 bg-inherit font-medium">
+                      <th
+                        scope="row"
+                        className={`sticky left-0 bg-inherit ${
+                          isCurrent ? 'font-bold text-accent' : 'font-medium'
+                        }`}
+                      >
                         {row.stepIndex + 1}
                       </th>
                       <td>{row.line}</td>
@@ -76,7 +82,7 @@ export function TraceTableView({ table }: { table: TraceTable }) {
                           }
                           className="font-mono"
                         >
-                          <CellValue cell={cell} onDark={isCurrent} />
+                          <CellValue cell={cell} />
                         </td>
                       ))}
                     </tr>
@@ -86,10 +92,10 @@ export function TraceTableView({ table }: { table: TraceTable }) {
             </table>
           </div>
           {columns.length === 0 && (
-            <p className="mt-2 text-sm text-zinc-600">아직 만들어진 변수가 없습니다.</p>
+            <p className="mt-2 text-sm text-ink-sub">아직 만들어진 변수가 없습니다.</p>
           )}
         </>
       )}
-    </section>
+    </Surface>
   )
 }

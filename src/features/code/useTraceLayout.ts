@@ -28,9 +28,13 @@ export function useTraceLayout() {
     return () => observer.disconnect()
   }, [])
 
-  // 제목으로 포커스를 옮긴 다음에 불러야 한다. 부드러운 스크롤은 쓰지 않는다
+  // 제목으로 포커스를 옮긴 다음에 불러야 한다. 부드러운 스크롤은 쓰지 않는다.
+  // 이 효과는 useImmersive가 앱 머리를 숨기기 전에 돌 수 있어, 숨긴 뒤의 자리로 맞추려고 그리기 직전까지 미룬다
   useEffect(() => {
-    rootRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    const frame = requestAnimationFrame(() => {
+      rootRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    })
+    return () => cancelAnimationFrame(frame)
   }, [])
 
   return { rootRef, headRef, barRef }

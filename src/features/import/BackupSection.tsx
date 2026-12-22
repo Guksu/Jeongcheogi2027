@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Button } from '../../components/Button'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { Surface } from '../../components/Surface'
 import { useProgress } from '../../hooks/useProgress'
 import { useStudyItems } from '../../hooks/useStudyItems'
 import { examConfig } from '../../lib/examConfig'
@@ -89,9 +90,9 @@ export function BackupSection({ onRestored }: { onRestored: () => void }) {
   }
 
   return (
-    <section className="mt-12 border-t border-zinc-200 pt-8">
-      <h2 className="text-xl font-semibold">백업과 복원</h2>
-      <p className="mt-1 text-zinc-600">
+    <Surface as="section" className="mt-4">
+      <h2 className="text-xl font-bold">백업과 복원</h2>
+      <p className="mt-1 text-ink-sub">
         추가한 문제와 학습 기록은 이 브라우저에만 저장됩니다. 브라우저 데이터를 지우기 전이나 다른
         기기에서 이어서 공부할 때는 백업 파일이 필요합니다.
       </p>
@@ -118,11 +119,11 @@ export function BackupSection({ onRestored }: { onRestored: () => void }) {
       >
         {ready ? (
           <>
-            <p className="text-lg font-semibold">백업 파일의 내용</p>
+            <p className="text-lg font-bold">백업 파일의 내용</p>
             <p>만든 날짜: {formatExportedAt(ready.backup.exportedAt)}</p>
             <p>{describeContents(ready.backup)}</p>
             {dropped > 0 && (
-              <p className="mt-3 font-semibold text-red-700">
+              <p className="mt-3 font-semibold text-bad">
                 형식이 맞지 않는 문제 {dropped}개는 빼고 복원합니다.
               </p>
             )}
@@ -132,7 +133,7 @@ export function BackupSection({ onRestored }: { onRestored: () => void }) {
         ) : notice?.kind === 'restored' ? (
           <p className="font-semibold">백업에서 복원했습니다. {notice.summary}</p>
         ) : (
-          notice && <p className="font-semibold text-red-700">{notice.message}</p>
+          notice && <p className="font-semibold text-bad">{notice.message}</p>
         )}
       </ActionStatus>
 
@@ -158,6 +159,6 @@ export function BackupSection({ onRestored }: { onRestored: () => void }) {
           onConfirm={() => restore(ready)}
         />
       )}
-    </section>
+    </Surface>
   )
 }

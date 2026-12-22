@@ -21,7 +21,7 @@ export function ImportTab() {
   return (
     <LatestNoticeContext value={latestNotice}>
       {(itemsFailed || progressFailed) && (
-        <p role="alert" className="mb-6 font-semibold text-red-700">
+        <p role="alert" className="mb-4 rounded-2xl bg-bad-soft p-5 font-semibold text-bad sm:p-6">
           {itemsFailed ? '추가한 문제를' : '학습 기록을'} 저장하지 못했습니다. 이 창을 닫으면 바뀐
           내용이 사라집니다. 아래에서 백업 파일을 내려받고, 브라우저의 저장 공간이나 사생활 보호
           모드를 확인하세요.

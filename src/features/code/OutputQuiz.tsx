@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import type { Ref } from 'react'
 import { Button } from '../../components/Button'
+import { Surface } from '../../components/Surface'
 import { useFocusOnMount } from '../../hooks/useFocusOnMount'
 import { checkOutput } from '../../lib/codeTrace'
 import type { CodeProblem } from '../../lib/types'
@@ -28,14 +29,14 @@ export function OutputQuiz({ problem, revealed, onReveal, finished, headingRef }
   }
 
   return (
-    <section className="mt-10 border-t border-zinc-200 pt-6">
-      <h3 ref={headingRef} tabIndex={-1} className="scroll-mt-4 text-lg font-semibold outline-none">
+    <Surface as="section" className="mt-4">
+      <h3 ref={headingRef} tabIndex={-1} className="scroll-mt-8 text-xl font-bold outline-none">
         출력 결과 맞히기
       </h3>
       <label htmlFor={`${id}-answer`} className="mt-1 block">
         코드를 따라가기 전에 출력 결과를 먼저 적어 보세요.
       </label>
-      <p id={`${id}-hint`} className="text-sm text-zinc-600">
+      <p id={`${id}-hint`} className="mt-1 text-sm text-ink-mute">
         줄바꿈과 빈칸, 대소문자까지 화면에 나오는 그대로 적습니다.
       </p>
       <textarea
@@ -51,16 +52,16 @@ export function OutputQuiz({ problem, revealed, onReveal, finished, headingRef }
         autoCapitalize="off"
         autoCorrect="off"
         autoComplete="off"
-        className="mt-3 block w-full scroll-mb-[calc(var(--bar)+1rem)] rounded-lg border border-zinc-400 bg-white px-4 py-3 font-mono text-base hover:border-zinc-500"
+        className="mt-3 block w-full scroll-mb-[calc(var(--bar)+1rem)] rounded-xl border border-line bg-fill px-4 py-3 font-mono text-base hover:border-line-strong"
       />
 
       <div role="status">
         {verdict === 'correct' && (
-          <p className="mt-3 text-lg font-semibold text-green-700">정답입니다.</p>
+          <p className="mt-3 text-lg font-bold text-good">정답입니다.</p>
         )}
         {verdict === 'wrong' && (
           <>
-            <p className="mt-3 text-lg font-semibold text-red-700">오답입니다.</p>
+            <p className="mt-3 text-lg font-bold text-bad">오답입니다.</p>
             {!revealed && (
               <p>코드를 한 줄씩 따라가며 어디서 값이 달라졌는지 찾아보고 다시 적어 보세요.</p>
             )}
@@ -85,7 +86,7 @@ export function OutputQuiz({ problem, revealed, onReveal, finished, headingRef }
       </div>
 
       {revealed && <RevealedAnswer problem={problem} />}
-    </section>
+    </Surface>
   )
 }
 
@@ -94,7 +95,7 @@ function RevealedAnswer({ problem }: { problem: CodeProblem }) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
 
   return (
-    <div className="mt-8">
+    <div className="mt-6 border-t border-line pt-6">
       <h4 ref={headingRef} tabIndex={-1} className="scroll-mb-[calc(var(--bar)+8rem)] font-semibold outline-none">
         정답
       </h4>
@@ -102,7 +103,7 @@ function RevealedAnswer({ problem }: { problem: CodeProblem }) {
         role="region"
         aria-label="정답 출력"
         tabIndex={0}
-        className="mt-2 scroll-mb-[calc(var(--bar)+1rem)] overflow-x-auto rounded-lg border border-green-700 bg-white px-4 py-3 font-mono text-base"
+        className="mt-2 scroll-mb-[calc(var(--bar)+1rem)] overflow-x-auto rounded-xl bg-good-soft px-4 py-3 font-mono text-base"
       >
         {problem.expectedOutput}
       </pre>

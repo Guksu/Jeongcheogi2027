@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../components/Button'
+import { ProgressBar } from '../../components/ProgressBar'
 import { useFocusOnMount } from '../../hooks/useFocusOnMount'
+import { useImmersive } from '../../hooks/useImmersive'
 import type { CardVerdict } from '../../lib/cardReview'
 import type { Flashcard } from '../../lib/types'
 import { CardView } from './CardView'
@@ -25,6 +27,7 @@ export function CardPlayScreen({
   onBack,
   onQuit,
 }: CardPlayScreenProps) {
+  useImmersive(true)
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   // 화면을 처음 열 때는 제목에, 카드를 넘긴 뒤에는 '정답 보기'에 포커스를 둔다
   const [hasMoved, setHasMoved] = useState(false)
@@ -36,23 +39,21 @@ export function CardPlayScreen({
   }, [card.id])
 
   return (
-    // 아래 여백은 고정된 버튼 막대에 내용이 가리지 않게 비워 둔 자리다. --bar는 막대 높이보다 조금 크다
-    <section
-      ref={rootRef}
-      className="min-h-dvh pb-[calc(var(--bar)+1rem)] [--bar:calc(8.5rem+env(safe-area-inset-bottom))] [@media(max-height:500px)]:pb-0 [@media(max-height:500px)]:[--bar:0px]"
-    >
+    // 앱 머리가 보이는 넓은 화면에서는 짧은 카드도 맨 위로 맞출 수 있게 높이를 채운다
+    <section ref={rootRef} className="scroll-mt-4 sm:min-h-dvh">
       <div className="flex items-center justify-between gap-4">
         <h2 ref={headingRef} tabIndex={-1} className="font-semibold outline-none">
           플래시카드{' '}
           <span className="tabular-nums">
             {number} / {total}
           </span>
-          <span className="font-normal text-zinc-600"> · {CARD_KIND_LABEL[card.cardKind]}</span>
+          <span className="font-normal text-ink-sub"> · {CARD_KIND_LABEL[card.cardKind]}</span>
         </h2>
         <Button variant="text" className="-mr-2 shrink-0" onClick={onQuit}>
           그만두기
         </Button>
       </div>
+      <ProgressBar label="카드 진행" value={number} max={total} className="mt-1 mb-4" />
 
       {/* key를 바꿔 카드마다 정답, 힌트, 비유를 접힌 상태로 시작한다 */}
       <CardView

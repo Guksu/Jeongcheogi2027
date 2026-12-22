@@ -22,7 +22,7 @@ export function ItemRow({ item, rowRef, onRemove }: ItemRowProps) {
         <p className="line-clamp-2">{itemText(item)}</p>
         <div className="mt-1">
           <ItemMeta item={item} />
-          <p id={id} className="text-sm text-zinc-600">
+          <p id={id} className="text-sm text-ink-mute">
             {TYPE_LABEL[item.type]} · {item.id}
           </p>
         </div>
@@ -52,11 +52,11 @@ export function RemovedRow({ item, saveFailed, rowRef, onUndo }: RemovedRowProps
 
   return (
     <li ref={rowRef} tabIndex={-1} className="flex items-start justify-between gap-3 py-4">
-      <div id={id} className="min-w-0 text-zinc-600">
+      <div id={id} className="min-w-0 text-ink-sub">
         <p>문제를 지웠습니다.</p>
         <p className="text-sm">{item.id}</p>
         {saveFailed && (
-          <p className="font-semibold text-red-700">다만 브라우저에 저장하지 못했습니다.</p>
+          <p className="font-semibold text-bad">다만 브라우저에 저장하지 못했습니다.</p>
         )}
       </div>
       <Button

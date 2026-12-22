@@ -17,10 +17,10 @@ export function ErrorList({ errors }: { errors: ValidationError[] }) {
 
   return (
     <>
-      <ul ref={listRef} className="mt-2 grid gap-3">
+      <ul ref={listRef} className="mt-3 grid gap-2">
         {errors.slice(0, limit).map((error, i) => (
-          <li key={i} tabIndex={-1} className="min-w-0 border-l-2 border-red-700 pl-4">
-            <span className="font-semibold">{place(error)}</span>
+          <li key={i} tabIndex={-1} className="min-w-0 rounded-xl bg-bad-soft px-4 py-3">
+            <span className="font-semibold text-bad">{place(error)}</span>
             {' · '}
             {error.message}
           </li>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { KeyboardEvent } from 'react'
+import { BottomBar } from '../../components/BottomBar'
 import { Button } from '../../components/Button'
 import type { CardVerdict } from '../../lib/cardReview'
 
@@ -22,7 +23,6 @@ function ignoreHeldEnter(event: KeyboardEvent) {
 
 /**
  * 화면 아래에 고정한 버튼 막대. '정답 보기'와 판정 버튼은 늘 같은 자리에 있다.
- * 높이가 낮은 화면(가로로 든 휴대폰)에서는 카드를 가리지 않게 고정을 푼다.
  */
 export function CardActions({
   answerOpen,
@@ -43,14 +43,10 @@ export function CardActions({
   }
 
   return (
-    <div
-      role="group"
-      aria-label="카드 넘기기"
-      onKeyDown={ignoreHeldEnter}
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-300 bg-zinc-50 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] [@media(max-height:500px)]:static [@media(max-height:500px)]:mt-6"
-    >
-      <div className="mx-auto max-w-3xl px-4 [@media(max-height:500px)]:px-0">
-        <div className="flex justify-between gap-4">
+    <BottomBar>
+      <div role="group" aria-label="카드 넘기기" onKeyDown={ignoreHeldEnter}>
+        {/* 글자 버튼은 위아래가 비어 보이므로 막대의 위 여백을 줄인다 */}
+        <div className="-mt-2 flex justify-between gap-4">
           <Button variant="text" className="-ml-2" disabled={isFirst} onClick={onBack}>
             이전 카드
           </Button>
@@ -87,6 +83,6 @@ export function CardActions({
           </Button>
         )}
       </div>
-    </div>
+    </BottomBar>
   )
 }

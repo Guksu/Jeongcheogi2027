@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+import { Surface } from '../../components/Surface'
 import { examConfig } from '../../lib/examConfig'
 import type { ScoreReport, SubjectScore, SubjectStatus } from '../../lib/scoring'
 
@@ -21,80 +23,91 @@ function failSentence(scores: SubjectScore[]): string {
   return '이 묶음 기준으로는 과락 과목이 없습니다.'
 }
 
+interface ScoreSummaryProps {
+  report: ScoreReport
+  /** 점수 아래에 덧붙일 안내 */
+  children?: ReactNode
+}
+
 /** 점수, 과락·평균 안내, 과목별 표 */
-export function ScoreSummary({ report }: { report: ScoreReport }) {
+export function ScoreSummary({ report, children }: ScoreSummaryProps) {
   return (
     <>
-      <p className="mt-4 text-4xl font-bold tabular-nums">{report.percent}%</p>
-      <p className="mt-1">
-        {report.total}문제 가운데 {report.correct}문제를 맞혔습니다.
-      </p>
-
-      <ul className="mt-6 grid gap-1">
-        <li className={report.hasFail ? 'font-semibold text-red-700' : ''}>
-          {failSentence(report.subjects)}
-        </li>
-        <li>
-          이 묶음 기준으로는 전체 정답률이 평균 기준({passAveragePercent}%)
-          {report.meetsAverage ? ' 이상입니다.' : '보다 낮습니다.'}
-        </li>
-      </ul>
-      {report.total < FULL_QUESTION_COUNT && (
-        <p className="mt-2 text-sm text-zinc-600">
-          실제 시험은 {FULL_QUESTION_COUNT}문제입니다. 문제 수가 달라 실제 합격 여부와는 다를 수
-          있습니다.
+      <Surface className="mt-4">
+        <p className="text-5xl leading-tight font-bold tabular-nums">{report.percent}%</p>
+        <p className="mt-1">
+          {report.total}문제 가운데 {report.correct}문제를 맞혔습니다.
         </p>
-      )}
 
-      <h3 className="mt-10 font-semibold">과목별 결과</h3>
-      <table className="mt-2 w-full text-left text-sm">
-        <thead className="text-zinc-600">
-          <tr className="border-b border-zinc-300">
-            <th scope="col" className="py-2 pr-2 font-medium">
-              과목
-            </th>
-            <th scope="col" className="px-2 py-2 text-right font-medium">
-              맞힌 수
-            </th>
-            <th scope="col" className="px-2 py-2 text-right font-medium">
-              정답률
-            </th>
-            <th scope="col" className="py-2 pl-2 font-medium">
-              판정
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {report.subjects.map((s) => (
-            <tr key={s.subjectId} className="border-b border-zinc-200">
-              <th scope="row" className="py-3 pr-2 font-medium">
-                {s.name}
-              </th>
-              <td className="px-2 py-3 text-right whitespace-nowrap tabular-nums">
-                {s.correct} / {s.total}
-              </td>
-              <td className="px-2 py-3 text-right tabular-nums">{s.percent}%</td>
-              <td
-                className={`py-3 pl-2 ${
-                  s.status === 'fail'
-                    ? 'font-bold text-red-700'
-                    : s.status === 'insufficient'
-                      ? 'text-zinc-600'
-                      : ''
-                }`}
-              >
-                {STATUS_LABEL[s.status]}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="mt-2 text-sm text-zinc-600">
-        <p>과락은 과목 정답률이 {subjectFailBelowPercent}%보다 낮은 경우입니다.</p>
-        {report.subjects.some((s) => s.status === 'insufficient') && (
-          <p>문제가 {minQuestionsForVerdict}개보다 적은 과목은 과락 판정을 보류합니다.</p>
+        <ul className="mt-6 grid gap-1">
+          <li className={report.hasFail ? 'font-semibold text-bad' : ''}>
+            {failSentence(report.subjects)}
+          </li>
+          <li className={`font-semibold ${report.meetsAverage ? 'text-good' : 'text-bad'}`}>
+            이 묶음 기준으로는 전체 정답률이 평균 기준({passAveragePercent}%)
+            {report.meetsAverage ? ' 이상입니다.' : '보다 낮습니다.'}
+          </li>
+        </ul>
+        {report.total < FULL_QUESTION_COUNT && (
+          <p className="mt-2 text-sm text-ink-sub">
+            실제 시험은 {FULL_QUESTION_COUNT}문제입니다. 문제 수가 달라 실제 합격 여부와는 다를 수
+            있습니다.
+          </p>
         )}
-      </div>
+        {children}
+      </Surface>
+
+      <Surface className="mt-4">
+        <h3 className="text-lg font-bold">과목별 결과</h3>
+        <table className="mt-2 w-full text-left text-sm max-[360px]:text-xs">
+          <thead className="text-ink-sub">
+            <tr className="border-b border-line-strong">
+              <th scope="col" className="py-2 pr-1 font-medium sm:pr-2">
+                과목
+              </th>
+              <th scope="col" className="px-1 py-2 text-right font-medium sm:px-2">
+                맞힌 수
+              </th>
+              <th scope="col" className="px-1 py-2 text-right font-medium sm:px-2">
+                정답률
+              </th>
+              <th scope="col" className="py-2 pl-1 font-medium sm:pl-2">
+                판정
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {report.subjects.map((s) => (
+              <tr key={s.subjectId} className="border-b border-line">
+                <th scope="row" className="py-3 pr-1 font-medium sm:pr-2">
+                  {s.name}
+                </th>
+                <td className="px-1 py-3 text-right whitespace-nowrap tabular-nums sm:px-2">
+                  {s.correct} / {s.total}
+                </td>
+                <td className="px-1 py-3 text-right tabular-nums sm:px-2">{s.percent}%</td>
+                <td
+                  className={`py-3 pl-1 sm:pl-2 ${
+                    s.status === 'fail'
+                      ? 'font-bold text-bad'
+                      : s.status === 'insufficient'
+                        ? 'text-ink-sub'
+                        : 'font-semibold text-good'
+                  }`}
+                >
+                  {STATUS_LABEL[s.status]}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="mt-2 text-sm text-ink-sub">
+          <p>과락은 과목 정답률이 {subjectFailBelowPercent}%보다 낮은 경우입니다.</p>
+          {report.subjects.some((s) => s.status === 'insufficient') && (
+            <p>문제가 {minQuestionsForVerdict}개보다 적은 과목은 과락 판정을 보류합니다.</p>
+          )}
+        </div>
+      </Surface>
     </>
   )
 }

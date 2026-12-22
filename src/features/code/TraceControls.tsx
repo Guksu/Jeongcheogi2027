@@ -34,6 +34,7 @@ interface TraceControlsProps {
  * 화면 아래에 고정한 조작 막대.
  * 설명과 변수 칸의 높이를 고정해서 단계가 바뀌어도 막대 높이와 버튼 자리가 그대로다.
  * 높이가 낮은 화면(가로로 든 휴대폰)과 휴대폰 자판이 올라온 동안에는 코드를 가리지 않게 비킨다.
+ * 자판이 올라오면 숨고 높이를 --bar로 알려야 해서 공용 BottomBar를 쓰지 않는다.
  */
 export function TraceControls({
   problem,
@@ -57,11 +58,11 @@ export function TraceControls({
       ref={barRef}
       role="group"
       aria-label="한 줄씩 따라가기"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-zinc-300 bg-zinc-50 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] short:pt-1 short:pb-[max(0.375rem,env(safe-area-inset-bottom))] pointer-coarse:group-has-[textarea:focus]/trace:hidden [@media(max-height:500px)]:static [@media(max-height:500px)]:mt-4 [@media(max-height:500px)]:border-b"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] short:pt-1 short:pb-[max(0.375rem,env(safe-area-inset-bottom))] pointer-coarse:group-has-[textarea:focus]/trace:hidden low:static low:mt-4 low:rounded-2xl low:border-t-0 low:p-4"
     >
-      <div className="relative mx-auto max-w-3xl px-4 [@media(max-height:500px)]:px-0">
+      <div className="relative mx-auto max-w-3xl px-page low:px-0">
         <div role="status">
-          <p className="text-sm font-semibold tabular-nums">
+          <p className="text-sm font-semibold text-ink-sub tabular-nums">
             {started
               ? `${step + 1} / ${problem.steps.length} 단계 · ${currentLine(problem, step)}번 줄`
               : `시작 전 · 모두 ${problem.steps.length}단계`}
@@ -82,7 +83,7 @@ export function TraceControls({
         </div>
         {isLast && onGoToAnswer && (
           // 진행 표시 줄의 오른쪽 빈 자리에 띄워 막대 높이를 바꾸지 않는다
-          <Button variant="text" className="absolute -top-4 right-2" onClick={onGoToAnswer}>
+          <Button variant="text" className="absolute -top-4 right-2 low:right-0" onClick={onGoToAnswer}>
             정답 보러 가기
           </Button>
         )}

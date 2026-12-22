@@ -23,10 +23,10 @@ export function PreviewSummary({ preview }: { preview: ImportPreview }) {
 
   return (
     <>
-      <p className="text-lg font-semibold">검사를 통과한 문제 {valid.length}개</p>
+      <p className="text-xl font-bold">검사를 통과한 문제 {valid.length}개</p>
       {valid.length > 0 && (
         <>
-          <p className="text-zinc-600">{describeTypes(countByType)}</p>
+          <p className="text-ink-sub">{describeTypes(countByType)}</p>
           <dl className="mt-3 grid max-w-md gap-1">
             {rows.map(({ label, count }) => (
               <div key={label} className="flex justify-between gap-4">
@@ -38,7 +38,7 @@ export function PreviewSummary({ preview }: { preview: ImportPreview }) {
         </>
       )}
       {errors.length > 0 && (
-        <p className="mt-3 font-semibold text-red-700">
+        <p className="mt-3 font-semibold text-bad">
           {failed > 0
             ? `문제 ${failed}개에서 오류 ${errors.length}건을 찾았습니다.`
             : '붙여 넣은 내용을 읽지 못했습니다.'}
@@ -85,7 +85,7 @@ export function PreviewActions({ preview, plan, mode, onModeChange, onAdd }: Pre
       {valid.length === 0 ? (
         <p className="mt-6">추가할 수 있는 문제가 없습니다. 내용을 고친 뒤 다시 검사하세요.</p>
       ) : (
-        <div className="mt-8">
+        <div className="mt-6 border-t border-line pt-6">
           {duplicateIds.length + builtinConflictIds.length > 0 && (
             <div className="mb-6">
               <OptionGroup
@@ -95,7 +95,7 @@ export function PreviewActions({ preview, plan, mode, onModeChange, onAdd }: Pre
                 onChange={onModeChange}
               >
                 {mode === 'overwrite' && builtinConflictIds.length > 0 && (
-                  <p className="mt-2 text-zinc-600">
+                  <p className="mt-2 text-ink-sub">
                     기본 문제와 id가 같은 {builtinConflictIds.length}개는 새 문제가 기본 문제를
                     가립니다. 추가한 문제를 지우면 기본 문제가 다시 보입니다.
                   </p>

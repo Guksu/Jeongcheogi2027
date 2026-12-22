@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Button } from '../../components/Button'
 import { ItemMeta } from '../../components/ItemMeta'
 import { useFocusOnMount } from '../../hooks/useFocusOnMount'
+import { useImmersive } from '../../hooks/useImmersive'
 import {
   BEFORE_START,
   buildTraceTable,
@@ -36,6 +37,8 @@ export function TraceScreen({
   onNext,
   onList,
 }: TraceScreenProps) {
+  // 좁은 화면에서는 탭 줄이 사라지므로 '문제 목록' 버튼이 나가는 길이다
+  useImmersive(true)
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   const { rootRef, headRef, barRef } = useTraceLayout()
   const answerRef = useRef<HTMLHeadingElement>(null)
@@ -55,25 +58,28 @@ export function TraceScreen({
     // 아래 여백은 고정된 조작 막대에 내용이 가리지 않게 비워 둔 자리다
     <section
       ref={rootRef}
-      className="group/trace min-h-dvh pb-[calc(var(--bar)+1rem)] [--bar:13rem] [--head:10rem] [@media(max-height:500px)]:pb-0"
+      className="group/trace min-h-dvh pb-[calc(var(--bar)+1rem)] [--bar:13rem] [--head:10rem] low:pb-0"
     >
       <div ref={headRef}>
         <div className="flex items-center justify-between gap-4">
-          <Button variant="text" className="-ml-2" onClick={onList}>
+          <Button variant="text" className="-ml-2 whitespace-nowrap" onClick={onList}>
             문제 목록
           </Button>
-          <p className="text-zinc-600 tabular-nums">
+          <p className="text-sm text-ink-mute tabular-nums">
             {problem.language} · {number} / {total} 문제
           </p>
         </div>
-        <ItemMeta item={problem} />
-        <h2
-          ref={headingRef}
-          tabIndex={-1}
-          className="mt-1 text-lg font-semibold whitespace-pre-wrap outline-none"
-        >
-          {problem.prompt}
-        </h2>
+        {/* 아래 코드 상자와 이어 한 면으로 보이게 위쪽 모서리만 둥글린다. 높이는 --head에 함께 잰다 */}
+        <div className="rounded-t-2xl bg-surface px-5 py-4 short:py-3 sm:px-6">
+          <ItemMeta item={problem} />
+          <h2
+            ref={headingRef}
+            tabIndex={-1}
+            className="mt-1 text-lg font-bold whitespace-pre-wrap outline-none sm:text-xl"
+          >
+            {problem.prompt}
+          </h2>
+        </div>
       </div>
 
       <h3 className="sr-only">{problem.language} 코드</h3>
@@ -101,7 +107,7 @@ export function TraceScreen({
       />
 
       {total > 1 && (
-        <div className="mt-10 grid grid-cols-2 gap-2">
+        <div className="mt-4 grid grid-cols-2 gap-2">
           <Button className="scroll-mb-[calc(var(--bar)+1rem)]" disabled={!onPrevious} onClick={onPrevious}>
             이전 문제
           </Button>

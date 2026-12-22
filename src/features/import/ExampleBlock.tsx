@@ -31,7 +31,7 @@ export function ExampleBlock({ label, text }: { label: string; text: string }) {
           (copied ? (
             <p>예시를 복사했습니다.</p>
           ) : (
-            <p className="font-semibold text-red-700">
+            <p className="font-semibold text-bad">
               복사하지 못했습니다. 아래 글을 직접 선택해 복사하세요.
             </p>
           ))}
@@ -40,7 +40,7 @@ export function ExampleBlock({ label, text }: { label: string; text: string }) {
         role="region"
         aria-label={label}
         tabIndex={0}
-        className="mt-3 max-h-96 overflow-auto rounded-lg border border-zinc-300 bg-white p-4 font-mono text-sm wrap-normal"
+        className="mt-3 max-h-96 overflow-auto rounded-xl bg-fill p-4 font-mono text-sm wrap-normal"
       >
         <code>{text}</code>
       </pre>

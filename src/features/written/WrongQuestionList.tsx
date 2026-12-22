@@ -12,20 +12,20 @@ interface WrongQuestionListProps {
 /** 틀린 문제와 해설 목록 */
 export function WrongQuestionList({ questions, answers }: WrongQuestionListProps) {
   return (
-    <ol className="divide-y divide-zinc-300">
+    <ol className="divide-y divide-line">
       {questions.map((question) => {
         const selected = answers[question.id]
         return (
-          <li key={question.id} className="py-8">
+          <li key={question.id} className="py-6 last:pb-0">
             <ItemMeta item={question} />
             <h4 className="mt-2 text-lg font-semibold whitespace-pre-wrap">{question.question}</h4>
             {question.code && <QuestionCode code={question.code} label={question.codeLabel} />}
             <p className="mt-2">
-              <span className="font-semibold text-red-700">
+              <span className="font-semibold text-bad">
                 {selected === undefined ? '풀지 않은 문제' : `내가 고른 답 ${selected}번`}
               </span>
               {' · '}
-              <span className="font-semibold text-green-700">정답 {question.answer}번</span>
+              <span className="font-semibold text-good">정답 {question.answer}번</span>
             </p>
             <ul className="mt-4 grid gap-4">
               {question.choices.map((choice, i) => {

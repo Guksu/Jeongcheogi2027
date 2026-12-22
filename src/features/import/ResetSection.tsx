@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Button } from '../../components/Button'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { Surface } from '../../components/Surface'
 import { useProgress } from '../../hooks/useProgress'
 import { useStudyItems } from '../../hooks/useStudyItems'
 import { pruneProgress } from '../../lib/importExport'
@@ -13,7 +14,7 @@ import { useLatestNotice } from './latestNotice'
 
 type Target = 'progress' | 'items'
 
-const DANGER = 'border-red-700! text-red-700!'
+const DANGER = 'bg-bad-soft! text-bad! underline-offset-4 enabled:hover:underline'
 const BACKUP_FIRST = '되돌릴 수 없으니 필요하면 먼저 백업 파일을 내려받으세요.'
 
 /** 학습 기록이나 추가한 문제를 모두 지우는 구역 */
@@ -48,10 +49,11 @@ export function ResetSection({ onReset }: { onReset: () => void }) {
   }
 
   return (
-    <section className="mt-12 border-t border-zinc-200 pt-8">
-      <h2 className="text-xl font-semibold">초기화</h2>
-      <p className="mt-1 text-zinc-600">
+    <Surface as="section" className="mt-4">
+      <h2 className="text-xl font-bold">초기화</h2>
+      <p className="mt-1 text-ink-sub">
         앱에 들어 있는 기본 문제는 지워지지 않습니다. 지우기 전에 한 번 더 묻습니다.
+        지운 내용은 되돌릴 수 없습니다.
       </p>
 
       <div className="mt-4 flex flex-wrap gap-2">
@@ -94,6 +96,6 @@ export function ResetSection({ onReset }: { onReset: () => void }) {
           onConfirm={clearItems}
         />
       )}
-    </section>
+    </Surface>
   )
 }

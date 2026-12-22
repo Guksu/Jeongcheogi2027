@@ -2,6 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { Button } from '../../components/Button'
+import { Surface } from '../../components/Surface'
 import { useStudyItems } from '../../hooks/useStudyItems'
 import { examConfig } from '../../lib/examConfig'
 import { applyImport, previewImport } from '../../lib/importExport'
@@ -80,82 +81,96 @@ export function AddSection({ onAdded }: { onAdded: () => void }) {
     statusRef.current?.focus()
   }
 
+  const result: ReactNode =
+    isLatest && outcome ? (
+      <p className="font-semibold">
+        새로 추가 {outcome.added.length}개, 바꿈 {outcome.updated.length}개, 건너뜀{' '}
+        {outcome.skipped.length}개
+      </p>
+    ) : isLatest && message ? (
+      <p>{message}</p>
+    ) : (
+      preview && <PreviewSummary preview={preview} />
+    )
+
   return (
     <section>
-      <h2 className="text-xl font-semibold">문제 추가</h2>
-      <p className="mt-1 text-zinc-600">
-        JSON으로 만든 문제를 붙여 넣고 검사한 뒤 추가합니다. 추가한 문제는 다른 탭에 바로 나옵니다.
-      </p>
+      <Surface>
+        <h2 className="text-2xl font-bold">문제 추가</h2>
+        <p className="mt-1 text-ink-sub">
+          JSON으로 만든 문제를 붙여 넣고 검사한 뒤 추가합니다. 추가한 문제는 다른 탭에 바로 나옵니다.
+        </p>
 
-      <div className="mt-4">
-        <DisclosureButton
-          open={guideOpen}
-          controls={guideId}
-          onToggle={() => setGuideOpen(!guideOpen)}
-        >
-          형식 보기
-        </DisclosureButton>
-        {guideOpen && <FormatGuide id={guideId} />}
-      </div>
+        <div className="mt-4">
+          <DisclosureButton
+            open={guideOpen}
+            controls={guideId}
+            onToggle={() => setGuideOpen(!guideOpen)}
+          >
+            형식 보기
+          </DisclosureButton>
+          {guideOpen && <FormatGuide id={guideId} />}
+        </div>
+      </Surface>
 
-      <label htmlFor={textId} className="mt-8 block font-semibold">
-        문제 JSON
-      </label>
-      <textarea
-        id={textId}
-        value={text}
-        onChange={(event) => changeText(event.target.value)}
-        rows={10}
-        spellCheck={false}
-        autoCapitalize="off"
-        autoCorrect="off"
-        autoComplete="off"
-        className="mt-2 block w-full resize-y rounded-lg border border-zinc-300 bg-white px-4 py-3 font-mono text-base hover:border-zinc-500"
-      />
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        {/* 검사가 끝나면 가장 중요한 버튼은 아래의 추가 버튼이다 */}
-        <Button variant={preview ? 'secondary' : 'primary'} onClick={check}>
-          검사하기
-        </Button>
-        <FileButton
-          onText={(next, fileName) => {
-            markLatest()
-            changeText(next, `${fileName} 파일을 불러왔습니다. 검사하기를 누르세요.`)
-          }}
-          onError={(error) => {
-            markLatest()
-            setOutcome(null)
-            setMessage(<span className="font-semibold text-red-700">{error}</span>)
-          }}
-        >
-          파일에서 불러오기
-        </FileButton>
-      </div>
-
-      <ActionStatus ref={statusRef} saveFailed={isLatest && outcome !== null && saveFailed}>
-        {isLatest && outcome ? (
-          <p className="font-semibold">
-            새로 추가 {outcome.added.length}개, 바꿈 {outcome.updated.length}개, 건너뜀{' '}
-            {outcome.skipped.length}개
-          </p>
-        ) : isLatest && message ? (
-          <p>{message}</p>
-        ) : (
-          preview && <PreviewSummary preview={preview} />
-        )}
-      </ActionStatus>
-
-      {preview && plan && (
-        <PreviewActions
-          key={checkedText}
-          preview={preview}
-          plan={plan}
-          mode={mode}
-          onModeChange={setMode}
-          onAdd={add}
+      <Surface className="mt-4">
+        <label htmlFor={textId} className="block text-xl font-bold">
+          문제 JSON
+        </label>
+        <textarea
+          id={textId}
+          value={text}
+          onChange={(event) => changeText(event.target.value)}
+          rows={10}
+          spellCheck={false}
+          autoCapitalize="off"
+          autoCorrect="off"
+          autoComplete="off"
+          className="mt-3 block w-full resize-y rounded-xl border border-line bg-fill px-4 py-3 font-mono text-base hover:border-line-strong"
         />
-      )}
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          {/* 검사가 끝나면 가장 중요한 버튼은 아래의 추가 버튼이다 */}
+          <Button variant={preview ? 'secondary' : 'primary'} onClick={check}>
+            검사하기
+          </Button>
+          <FileButton
+            onText={(next, fileName) => {
+              markLatest()
+              changeText(next, `${fileName} 파일을 불러왔습니다. 검사하기를 누르세요.`)
+            }}
+            onError={(error) => {
+              markLatest()
+              setOutcome(null)
+              setMessage(<span className="font-semibold text-bad">{error}</span>)
+            }}
+          >
+            파일에서 불러오기
+          </FileButton>
+        </div>
+      </Surface>
+
+      {/* 스크린 리더가 바뀐 글을 읽도록 알릴 것이 없을 때도 자리는 두고, 흰 면만 보이지 않게 한다 */}
+      <Surface className={result ? 'mt-4' : 'p-0!'}>
+        <ActionStatus
+          ref={statusRef}
+          className=""
+          saveFailed={isLatest && outcome !== null && saveFailed}
+        >
+          {result}
+        </ActionStatus>
+
+        {preview && plan && (
+          <PreviewActions
+            key={checkedText}
+            preview={preview}
+            plan={plan}
+            mode={mode}
+            onModeChange={setMode}
+            onAdd={add}
+          />
+        )}
+      </Surface>
     </section>
   )
 }

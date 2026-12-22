@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Button } from '../../components/Button'
 import { OptionGroup } from '../../components/OptionGroup'
+import { Surface } from '../../components/Surface'
 import { useProgress } from '../../hooks/useProgress'
 import { useStudyItems } from '../../hooks/useStudyItems'
 import {
@@ -92,10 +93,10 @@ export function ItemsSection({ removal, onRemovalChange }: ItemsSectionProps) {
   }
 
   return (
-    <section className="mt-12 border-t border-zinc-200 pt-8">
-      <h2 className="text-xl font-semibold">추가한 문제</h2>
+    <Surface as="section" className="mt-4">
+      <h2 className="text-xl font-bold">추가한 문제</h2>
       {importedItems.length === 0 && (
-        <p className="mt-1 text-zinc-600">
+        <p className="mt-1 text-ink-sub">
           추가한 문제가 없습니다. 위에서 문제를 추가하면 여기에 나옵니다.
         </p>
       )}
@@ -119,12 +120,12 @@ export function ItemsSection({ removal, onRemovalChange }: ItemsSectionProps) {
               }}
             />
           </div>
-          {rows.length === 0 && <p className="mt-4 text-zinc-600">이 종류의 문제가 없습니다.</p>}
+          {rows.length === 0 && <p className="mt-4 text-ink-sub">이 종류의 문제가 없습니다.</p>}
         </>
       )}
 
       {rows.length > 0 && (
-        <ul ref={listRef} className="mt-2 divide-y divide-zinc-200">
+        <ul ref={listRef} className="mt-2 divide-y divide-line">
           {rows.slice(0, limit).map((item) =>
             removal && item === removal.item ? (
               <RemovedRow
@@ -150,6 +151,6 @@ export function ItemsSection({ removal, onRemovalChange }: ItemsSectionProps) {
           {Math.min(rest, STEP)}개 더 보기 (남은 {rest}개)
         </Button>
       )}
-    </section>
+    </Surface>
   )
 }

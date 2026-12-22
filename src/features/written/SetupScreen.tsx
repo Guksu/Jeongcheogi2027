@@ -1,6 +1,8 @@
 import { useId } from 'react'
+import { BottomBar } from '../../components/BottomBar'
 import { Button } from '../../components/Button'
 import { OptionGroup } from '../../components/OptionGroup'
+import { Surface } from '../../components/Surface'
 import { useFocusOnMount } from '../../hooks/useFocusOnMount'
 import { examConfig } from '../../lib/examConfig'
 import type { ItemFilter } from '../../lib/questionBank'
@@ -69,11 +71,11 @@ export function SetupScreen({
 
   return (
     <section>
-      <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold outline-none">
+      <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none">
         필기 CBT
       </h2>
 
-      <div className="mt-6 grid gap-8">
+      <Surface className="mt-4 grid gap-8">
         <OptionGroup
           label="출처"
           options={SOURCE_OPTIONS}
@@ -92,7 +94,7 @@ export function SetupScreen({
               type="checkbox"
               checked={filter.hideDeleted}
               onChange={(event) => changeFilter({ hideDeleted: event.target.checked })}
-              className="size-5 shrink-0 accent-zinc-900"
+              className="size-5 shrink-0 accent-accent"
             />
             2027 개편 제외 항목 숨기기
           </label>
@@ -109,28 +111,31 @@ export function SetupScreen({
           value={mode}
           onChange={(next) => onChange({ ...settings, mode: next })}
         >
-          <p className="mt-2 text-zinc-600">
+          <p className="mt-2 text-ink-sub">
             {mode === 'practice'
               ? '답을 고르면 바로 채점하고 해설을 보여 줍니다. 시간 제한은 없습니다.'
               : '다 풀고 제출하면 채점합니다. 시간이 끝나면 자동으로 제출됩니다.'}
           </p>
           {mode === 'mock' && !isEmpty && (
-            <p className="mt-1 text-zinc-600">
+            <p className="mt-1 text-ink-sub">
               제한 시간{' '}
-              <strong className="font-semibold text-zinc-900 tabular-nums">
+              <strong className="font-semibold text-ink tabular-nums">
                 {formatClock(timeLimitSeconds(selected.length, examConfig))}
               </strong>{' '}
               (실제 시험의 문제당 시간으로 계산)
             </p>
           )}
         </OptionGroup>
-      </div>
+      </Surface>
 
-      <div className="mt-8 border-t border-zinc-200 pt-6">
-        <div id={countId} role="status">
-          <p className="text-lg font-semibold">{selected.length}문제</p>
+      <BottomBar className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        {/* 못 시작하는 까닭은 한 줄을 다 쓰고, 버튼은 그 아래로 내려간다 */}
+        <div id={countId} role="status" className={isEmpty ? 'basis-full' : ''}>
+          <p className="text-lg font-bold tabular-nums">{selected.length}문제</p>
           {isEmpty && (
-            <p className="mt-1 text-zinc-600">{emptyReason(questions, filter, scope, progress)}</p>
+            <p className="text-sm text-ink-sub">
+              {emptyReason(questions, filter, scope, progress)}
+            </p>
           )}
         </div>
         <Button
@@ -138,11 +143,11 @@ export function SetupScreen({
           disabled={isEmpty}
           aria-describedby={countId}
           onClick={() => onStart(selected)}
-          className="mt-4 w-full sm:w-auto sm:min-w-48"
+          className="flex-1"
         >
           시작
         </Button>
-      </div>
+      </BottomBar>
     </section>
   )
 }

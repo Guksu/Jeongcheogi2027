@@ -34,14 +34,14 @@ export function CurrentVariables({ table }: { table: TraceTable }) {
       className="relative mt-1 h-9 short:mt-0 overflow-x-auto overflow-y-hidden -outline-offset-2 [scrollbar-width:thin]"
     >
       {variables.length === 0 ? (
-        <p className="text-zinc-600">
+        <p className="text-ink-sub">
           {table.rows.length === 0 ? '변수 값이 여기에 나옵니다.' : '지금은 변수가 없습니다.'}
         </p>
       ) : (
         <ul className="flex w-max gap-5 font-mono whitespace-pre">
           {variables.map(({ name, cell }) => (
             <li key={name} data-changed={cell.change === 'same' ? undefined : ''}>
-              <span className="text-zinc-600">{name} = </span>
+              <span className="text-ink-sub">{name} = </span>
               <CellValue cell={cell} />
             </li>
           ))}
