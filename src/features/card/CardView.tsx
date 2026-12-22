@@ -1,0 +1,87 @@
+import { useId, useState } from 'react'
+import { ItemMeta } from '../../components/ItemMeta'
+import type { CardVerdict } from '../../lib/cardReview'
+import type { Flashcard } from '../../lib/types'
+import { CardActions } from './CardActions'
+import { CardAnswer } from './CardAnswer'
+import { DisclosureButton } from './DisclosureButton'
+import { RevealPanel } from './RevealPanel'
+
+interface CardViewProps {
+  card: Flashcard
+  isFirst: boolean
+  /** 앞 카드에서 넘어왔으면 '정답 보기'에 포커스를 둔다 */
+  focusOnMount: boolean
+  onJudge: (verdict: CardVerdict) => void
+  onBack: () => void
+}
+
+/** 카드 한 장. 카드가 바뀌면 key로 새로 만든다 */
+export function CardView({ card, isFirst, focusOnMount, onJudge, onBack }: CardViewProps) {
+  const id = useId()
+  const [answerOpen, setAnswerOpen] = useState(false)
+  const [hintOpen, setHintOpen] = useState(false)
+  const [analogyOpen, setAnalogyOpen] = useState(false)
+
+  return (
+    <div>
+      <ItemMeta item={card} />
+      <h3
+        id={`${id}-question`}
+        className="mt-3 text-xl font-semibold whitespace-pre-wrap sm:text-2xl"
+      >
+        {card.question}
+      </h3>
+
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <DisclosureButton
+          open={hintOpen}
+          controls={`${id}-hint`}
+          onToggle={() => setHintOpen(!hintOpen)}
+        >
+          초성 힌트
+        </DisclosureButton>
+        <DisclosureButton
+          open={analogyOpen}
+          controls={`${id}-analogy`}
+          onToggle={() => setAnalogyOpen(!analogyOpen)}
+        >
+          쉬운 비유
+        </DisclosureButton>
+      </div>
+
+      {/* 정답은 비유가 길어도 바로 보이게 맨 위에 둔다. 포커스가 옮겨 간 '알겠음'이 이 내용을 읽어 준다 */}
+      {answerOpen && (
+        <RevealPanel id={`${id}-answer`}>
+          <CardAnswer card={card} />
+        </RevealPanel>
+      )}
+      {/* 새로 펼친 내용을 스크린 리더가 읽는다 */}
+      <div aria-live="polite">
+        {hintOpen && (
+          <RevealPanel id={`${id}-hint`}>
+            <p className="text-sm text-zinc-600">초성 힌트</p>
+            <p className="whitespace-pre-wrap">{card.chosungHint}</p>
+          </RevealPanel>
+        )}
+        {analogyOpen && (
+          <RevealPanel id={`${id}-analogy`}>
+            <p className="text-sm text-zinc-600">쉬운 비유</p>
+            <p className="whitespace-pre-wrap">{card.analogy}</p>
+          </RevealPanel>
+        )}
+      </div>
+
+      <CardActions
+        answerOpen={answerOpen}
+        questionId={`${id}-question`}
+        answerId={`${id}-answer`}
+        isFirst={isFirst}
+        focusOnMount={focusOnMount}
+        onToggleAnswer={setAnswerOpen}
+        onJudge={onJudge}
+        onBack={onBack}
+      />
+    </div>
+  )
+}

@@ -1,8 +1,8 @@
 import { useState } from 'react'
+import { CardTab } from './features/card/CardTab'
 import { CodeTab } from './features/code/CodeTab'
 import { WrittenTab } from './features/written/WrittenTab'
 import { examConfig } from './lib/examConfig'
-import { builtinItems, itemsOfType } from './lib/questionBank'
 
 const TABS = [
   { id: 'written', label: '필기 CBT' },
@@ -13,15 +13,9 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id']
 
-/** 탭 틀. 플래시카드와 문제 추가 화면은 다음 단계에서 만든다 */
+/** 탭 틀. 문제 추가 화면은 다음 단계에서 만든다 */
 export default function App() {
   const [tab, setTab] = useState<TabId>('written')
-
-  const counts: Record<Exclude<TabId, 'written' | 'code'>, number | null> = {
-    card: itemsOfType(builtinItems, 'card').length,
-    import: null,
-  }
-  const current = TABS.find((t) => t.id === tab)!
 
   return (
     <div className="mx-auto min-h-dvh max-w-3xl px-4 pb-16">
@@ -70,14 +64,13 @@ export default function App() {
         <div role="tabpanel" id="panel-code" aria-labelledby="tab-code" hidden={tab !== 'code'}>
           <CodeTab />
         </div>
-        {tab !== 'written' && tab !== 'code' && (
-          <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-            <h2 className="text-xl font-semibold">{current.label}</h2>
-            <p className="mt-2 text-zinc-600">
-              {counts[tab] === null
-                ? '이 화면은 다음 단계에서 만듭니다.'
-                : `기본 문제 ${counts[tab]}개를 읽었습니다. 이 화면은 다음 단계에서 만듭니다.`}
-            </p>
+        <div role="tabpanel" id="panel-card" aria-labelledby="tab-card" hidden={tab !== 'card'}>
+          <CardTab />
+        </div>
+        {tab === 'import' && (
+          <div role="tabpanel" id="panel-import" aria-labelledby="tab-import">
+            <h2 className="text-xl font-semibold">문제 추가</h2>
+            <p className="mt-2 text-zinc-600">이 화면은 다음 단계에서 만듭니다.</p>
           </div>
         )}
       </main>
