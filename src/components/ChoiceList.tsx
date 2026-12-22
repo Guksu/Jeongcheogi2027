@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import type { KeyboardEvent } from 'react'
-import type { WrittenQuestion } from '../../lib/types'
+import type { WrittenQuestion } from '../lib/types'
 import { ChoiceFeedback, choiceBorder } from './ChoiceFeedback'
 
 interface ChoiceListProps {

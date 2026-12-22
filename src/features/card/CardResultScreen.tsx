@@ -1,10 +1,10 @@
 import { Button } from '../../components/Button'
+import { CardAnswer } from '../../components/CardAnswer'
 import { ItemMeta } from '../../components/ItemMeta'
 import { useFocusOnMount } from '../../hooks/useFocusOnMount'
 import { summarizeCardSession } from '../../lib/cardReview'
 import type { CardSession } from '../../lib/cardReview'
 import type { Flashcard } from '../../lib/types'
-import { CardAnswer } from './CardAnswer'
 
 interface CardResultScreenProps {
   /** 다 본 복습 */

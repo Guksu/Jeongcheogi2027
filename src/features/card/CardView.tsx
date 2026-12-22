@@ -1,9 +1,9 @@
 import { useId, useState } from 'react'
+import { CardAnswer } from '../../components/CardAnswer'
 import { ItemMeta } from '../../components/ItemMeta'
 import type { CardVerdict } from '../../lib/cardReview'
 import type { Flashcard } from '../../lib/types'
 import { CardActions } from './CardActions'
-import { CardAnswer } from './CardAnswer'
 import { DisclosureButton } from '../../components/DisclosureButton'
 import { RevealPanel } from './RevealPanel'
 

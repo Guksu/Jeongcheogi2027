@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
+import { AnswerResult } from '../../components/AnswerResult'
 import { BookmarkButton } from '../../components/BookmarkButton'
 import { Button } from '../../components/Button'
+import { ChoiceList } from '../../components/ChoiceList'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ItemMeta } from '../../components/ItemMeta'
+import { QuestionCode } from '../../components/QuestionCode'
 import { useNow } from '../../hooks/useNow'
 import { isRevealed, isTimeUp, unansweredCount } from '../../lib/quizSession'
 import type { QuizSession } from '../../lib/quizSession'
-import { ChoiceList } from './ChoiceList'
 import { PlayHeader } from './PlayHeader'
 import { QuestionNav } from './QuestionNav'
-import { QuestionCode } from './QuestionCode'
 
 interface PlayScreenProps {
   session: QuizSession
@@ -99,24 +100,7 @@ export function PlayScreen({
         onSelect={(choice) => onAnswer(question.id, choice)}
       />
 
-      <div role="status">
-        {revealed && (
-          <p
-            className={`mt-6 text-lg font-semibold ${
-              selected === question.answer ? 'text-green-700' : 'text-red-700'
-            }`}
-          >
-            {selected === question.answer ? '정답입니다.' : '오답입니다.'} 정답은 {question.answer}
-            번입니다.
-          </p>
-        )}
-      </div>
-      {revealed && (
-        <div className="mt-2">
-          <h4 className="sr-only">해설</h4>
-          <p className="whitespace-pre-wrap">{question.explanation}</p>
-        </div>
-      )}
+      <AnswerResult question={question} selected={selected} revealed={revealed} heading="h4" />
 
       <div className="mt-8 grid grid-cols-2 gap-2">
         <Button disabled={currentIndex === 0} onClick={() => onGoTo(currentIndex - 1)}>

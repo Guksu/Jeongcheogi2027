@@ -1,6 +1,6 @@
-import type { Flashcard } from '../../lib/types'
+import type { Flashcard } from '../lib/types'
 
-/** 정답과 키워드. 카드 화면과 결과 화면이 함께 쓴다 */
+/** 카드의 정답과 키워드 */
 export function CardAnswer({ card }: { card: Flashcard }) {
   return (
     <>

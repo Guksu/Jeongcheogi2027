@@ -2,22 +2,25 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { CardTab } from './features/card/CardTab'
 import { CodeTab } from './features/code/CodeTab'
 import { keepVisibleX } from './features/code/keepVisible'
+import { ConceptTab } from './features/concept/ConceptTab'
 import { ImportTab } from './features/import/ImportTab'
 import { WrittenTab } from './features/written/WrittenTab'
 import { examConfig } from './lib/examConfig'
 
+/** shortLabel은 좁은 화면에서 보여 줄 이름. label에 들어 있는 낱말만 쓴다 */
 const TABS = [
-  { id: 'written', label: '필기 CBT' },
-  { id: 'code', label: '코드 트레이서' },
-  { id: 'card', label: '플래시카드' },
-  { id: 'import', label: '문제 추가' },
+  { id: 'concept', label: '개념', shortLabel: '개념' },
+  { id: 'written', label: '필기 CBT', shortLabel: '필기 CBT' },
+  { id: 'code', label: '코드 트레이서', shortLabel: '코드' },
+  { id: 'card', label: '플래시카드', shortLabel: '카드' },
+  { id: 'import', label: '문제 추가', shortLabel: '문제 추가' },
 ] as const
 
 type TabId = (typeof TABS)[number]['id']
 
 /** 탭 틀 */
 export default function App() {
-  const [tab, setTab] = useState<TabId>('written')
+  const [tab, setTab] = useState<TabId>('concept')
   const navRef = useRef<HTMLElement>(null)
 
   // 탭 줄이 넘칠 때도 고른 탭이 보이게 한다. 처음 그릴 때, 탭을 바꿀 때, 폭이 바뀔 때 맞춘다
@@ -43,29 +46,31 @@ export default function App() {
         )}
       </header>
 
-      {/* 480px보다 좁으면 네 탭이 한 줄에 들어가게 글자와 여백을 줄인다 */}
+      {/* 640px보다 좁으면 다섯 탭이 한 줄에 들어가게 짧은 이름을 보여 주고 여백을 줄인다. 글자 크기는 그대로 둔다 */}
       <nav
         ref={navRef}
         aria-label="학습 메뉴"
         className="scroll-hint-x -mx-4 overflow-x-auto border-b border-zinc-200 px-4 max-[370px]:px-1"
       >
-        <div role="tablist" className="flex gap-1 max-[480px]:gap-0">
+        <div role="tablist" className="flex gap-1 max-sm:gap-0">
           {TABS.map((t) => (
             <button
               key={t.id}
               id={`tab-${t.id}`}
               role="tab"
               type="button"
+              aria-label={t.label}
               aria-selected={tab === t.id}
               aria-controls={tab === t.id ? `panel-${t.id}` : undefined}
               onClick={() => setTab(t.id)}
-              className={`-mb-px shrink-0 border-b-2 px-3 py-3 text-base font-medium whitespace-nowrap -outline-offset-2 max-[480px]:grow max-[480px]:px-1.5 max-[480px]:text-sm max-[370px]:px-[5.5px] max-[370px]:text-[15px] ${
+              className={`-mb-px shrink-0 border-b-2 px-3 py-3 text-base font-medium whitespace-nowrap -outline-offset-2 max-sm:grow max-sm:px-1.5 ${
                 tab === t.id
                   ? 'border-zinc-900 text-zinc-900'
                   : 'border-transparent text-zinc-500 hover:text-zinc-800'
               }`}
             >
-              {t.label}
+              <span className="sm:hidden">{t.shortLabel}</span>
+              <span className="max-sm:hidden">{t.label}</span>
             </button>
           ))}
         </div>
@@ -73,6 +78,14 @@ export default function App() {
 
       <main className="pt-8">
         {/* 다른 탭을 보고 와도 풀던 문제와 붙여 넣은 글이 남아 있도록 화면을 숨기기만 한다 */}
+        <div
+          role="tabpanel"
+          id="panel-concept"
+          aria-labelledby="tab-concept"
+          hidden={tab !== 'concept'}
+        >
+          <ConceptTab />
+        </div>
         <div
           role="tabpanel"
           id="panel-written"

@@ -1,8 +1,8 @@
+import { ChoiceFeedback, choiceBorder } from '../../components/ChoiceFeedback'
 import { ItemMeta } from '../../components/ItemMeta'
+import { QuestionCode } from '../../components/QuestionCode'
 import type { AnswerSheet } from '../../lib/scoring'
 import type { WrittenQuestion } from '../../lib/types'
-import { ChoiceFeedback, choiceBorder } from './ChoiceFeedback'
-import { QuestionCode } from './QuestionCode'
 
 interface WrongQuestionListProps {
   questions: WrittenQuestion[]

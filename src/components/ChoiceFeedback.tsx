@@ -1,4 +1,4 @@
-import type { WrittenQuestion } from '../../lib/types'
+import type { WrittenQuestion } from '../lib/types'
 
 interface ChoiceFeedbackProps {
   question: WrittenQuestion
