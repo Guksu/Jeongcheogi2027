@@ -749,6 +749,15 @@ describe('기본 개념 데이터', () => {
     expect(uncoveredTopics(builtinConcepts, builtinItems)).toEqual([])
   })
 
+  it('개념마다 필기 문제가 2개 이상 이어져 있다 (2027 필기 범위 밖 개념은 뺀다)', () => {
+    // 현행 시스템 분석은 2027 필기 출제기준에 없어 필기 문제를 쓰지 않는다
+    const outOfScope = ['cpt-sw-dev-04']
+    const few = builtinConcepts.filter(
+      (c) => !outOfScope.includes(c.id) && relatedItems(c, builtinItems).written.length < 2,
+    )
+    expect(ids(few)).toEqual([])
+  })
+
   it('과목마다 주요항목 모두에 개념이 하나 이상 있다', () => {
     for (const subject of examConfig.written.subjects) {
       const [group] = groupConcepts(builtinConcepts, examConfig, [], subject.id)
