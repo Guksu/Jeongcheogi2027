@@ -14,16 +14,21 @@ export interface ExamRound {
   writtenApply: DateRange
   writtenExam: DateRange
   writtenResult: string
+  /** 응시자격 서류 제출. 필기 시험 첫날에 시작해 필기 발표 뒤까지 이어진다 */
+  documentSubmit: DateRange
   practicalApply: DateRange
-  practicalExam: DateRange
-  /** 최종 합격자 발표. 종목에 따라 두 날짜 가운데 하루다 */
-  finalResult: DateRange
+  /** 필답형 실기 시험일 하루 (공고의 실기 시험 기간이 아니다) */
+  practicalExam: string
+  /** 최종 합격자 발표 (중앙채점 종목의 2차 발표일) */
+  finalResult: string
 }
 
 export interface ExamSchedule {
   year: number
   /** 큐넷 공고 원문과 대조했는지 */
   verified: boolean
+  /** 공고 번호. "제2026-195호" */
+  noticeNo: string
   source: string
   note: string
   sourceUrl: string
@@ -32,12 +37,17 @@ export interface ExamSchedule {
 
 export const examSchedule = rawSchedule as unknown as ExamSchedule
 
-/** 일정 한 줄. 하루짜리(발표)는 from과 to가 같다 */
+/** 일정 한 줄. 하루짜리(실기 시험, 발표)는 from과 to가 같다 */
 export interface ExamEvent {
-  /** 기간이 아니라 from과 to 가운데 하루인 일정 (최종 합격자 발표) */
-  either: boolean
   round: number
-  key: 'writtenApply' | 'writtenExam' | 'writtenResult' | 'practicalApply' | 'practicalExam' | 'finalResult'
+  key:
+    | 'writtenApply'
+    | 'writtenExam'
+    | 'writtenResult'
+    | 'documentSubmit'
+    | 'practicalApply'
+    | 'practicalExam'
+    | 'finalResult'
   label: string
   from: string
   to: string
@@ -47,6 +57,7 @@ const EVENT_LABEL: Record<ExamEvent['key'], string> = {
   writtenApply: '필기 원서접수',
   writtenExam: '필기 시험',
   writtenResult: '필기 합격 예정자 발표',
+  documentSubmit: '응시자격 서류 제출',
   practicalApply: '실기 원서접수',
   practicalExam: '실기 시험',
   finalResult: '최종 합격자 발표',
@@ -56,17 +67,18 @@ const EVENT_ORDER: ExamEvent['key'][] = [
   'writtenApply',
   'writtenExam',
   'writtenResult',
+  'documentSubmit',
   'practicalApply',
   'practicalExam',
   'finalResult',
 ]
 
-/** 한 회차의 일정을 시간 순서대로 */
+/** 한 회차의 일정을 끝나는 날 순서대로. 서류 제출은 필기 발표와 실기 원서접수 사이에 온다 */
 export function roundEvents(round: ExamRound): ExamEvent[] {
   return EVENT_ORDER.map((key) => {
     const value = round[key]
     const [from, to] = typeof value === 'string' ? [value, value] : value
-    return { round: round.round, key, label: EVENT_LABEL[key], from, to, either: key === 'finalResult' }
+    return { round: round.round, key, label: EVENT_LABEL[key], from, to }
   })
 }
 
@@ -83,9 +95,16 @@ export function eventState(event: ExamEvent, today: string): 'past' | 'now' | 'u
   return today >= event.from ? 'now' : 'upcoming'
 }
 
-/** 아직 끝나지 않은 일정 가운데 가장 가까운 것. 모두 지났으면 null */
+/**
+ * 아직 끝나지 않은 일정 가운데 가장 가까운 것. 모두 지났으면 null.
+ * 서류 제출은 뺀다. 필기 시험 첫날부터 필기 발표 뒤까지 이어져, 넣으면 그 사이의 필기 발표를 가린다.
+ */
 export function nextEvent(schedule: ExamSchedule, today: string): ExamEvent | null {
-  return allEvents(schedule).find((event) => eventState(event, today) !== 'past') ?? null
+  return (
+    allEvents(schedule).find(
+      (event) => event.key !== 'documentSubmit' && eventState(event, today) !== 'past',
+    ) ?? null
+  )
 }
 
 /** 그 일정의 시작까지 남은 날 수. 이미 시작했으면 0 */

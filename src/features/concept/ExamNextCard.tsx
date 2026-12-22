@@ -7,6 +7,7 @@ const SHORT_LABEL: Record<ExamEvent['key'], string> = {
   writtenApply: '필기 접수',
   writtenExam: '필기 시험',
   writtenResult: '필기 발표',
+  documentSubmit: '서류 제출',
   practicalApply: '실기 접수',
   practicalExam: '실기 시험',
   finalResult: '최종 발표',

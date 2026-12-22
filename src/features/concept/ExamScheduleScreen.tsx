@@ -61,7 +61,11 @@ export function ExamScheduleScreen({ schedule, status, today }: ExamScheduleScre
           </p>
         </Surface>
       )}
-      {!schedule.verified && (
+      {schedule.verified ? (
+        <p className="mb-6 text-sub text-pretty text-ink-sub">
+          큐넷 공고({schedule.noticeNo})와 대조한 날짜예요.
+        </p>
+      ) : (
         <p className="mb-6 text-sub text-pretty text-ink-sub">
           공식 공고 확인 전 날짜예요. 접수 전에{' '}
           <a
