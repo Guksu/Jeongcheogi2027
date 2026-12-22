@@ -79,7 +79,7 @@ export function TodaySide({
         </Surface>
       )}
       <Surface as="section" aria-labelledby={progressId} className="lg:p-5!">
-        <SectionHeader id={progressId} title="진행" className="mb-2!" />
+        <SectionHeader id={progressId} title="진도" className="mb-2!" />
         <RoadmapProgress status={status} />
       </Surface>
       <ExamNextCard today={today} onShow={onShowExam} />

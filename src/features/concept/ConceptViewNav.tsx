@@ -13,7 +13,7 @@ interface ConceptViewNavProps {
   onChange: (view: ConceptView) => void
 }
 
-/** 개념 탭 맨 위의 길잡이. 집중하는 화면(읽기, 되살리기, 문제 풀이)에는 두지 않는다 */
+/** 개념 탭 맨 위의 길잡이. 집중하는 화면(읽기, 복습, 문제 풀이)에는 두지 않는다 */
 export function ConceptViewNav({ value, onChange }: ConceptViewNavProps) {
   return (
     <nav aria-label="개념 화면" className="mb-6 border-b border-line-strong lg:mb-8">

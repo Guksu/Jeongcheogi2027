@@ -5,12 +5,12 @@ import { Surface } from '../../components/Surface'
 import type { ReviewRating } from '../../lib/roadmap'
 
 interface ReviewDoneProps {
-  /** 이번에 표시한 결과. 되살릴 개념이 없었으면 빈 배열 */
+  /** 이번에 표시한 결과. 복습할 개념이 없었으면 빈 배열 */
   ratings: ReviewRating[]
   onExit: () => void
 }
 
-/** 되살리기의 마무리 장 */
+/** 복습의 마무리 장 */
 export function ReviewDone({ ratings, onExit }: ReviewDoneProps) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   const total = ratings.length
@@ -25,11 +25,11 @@ export function ReviewDone({ ratings, onExit }: ReviewDoneProps) {
     <section className="mx-auto max-w-3xl lg:max-w-2xl">
       <Surface>
         <h2 ref={headingRef} tabIndex={-1} className="text-title-2 font-bold outline-none">
-          {total > 0 ? `${total}개를 되살렸어요` : '되살릴 개념이 없어요'}
+          {total > 0 ? `${total}개를 복습했어요` : '복습할 개념이 없어요'}
         </h2>
         {total > 0 && (
           <p className="mt-2 font-medium text-ink-sub tabular-nums">
-            기억남 {total - fuzzy} · 가물가물 {fuzzy}
+            기억나요 {total - fuzzy}개 · 가물가물해요 {fuzzy}개
           </p>
         )}
         {fuzzy > 0 && <p className="mt-4">가물가물한 개념은 내일 다시 나와요.</p>}
@@ -37,7 +37,7 @@ export function ReviewDone({ ratings, onExit }: ReviewDoneProps) {
 
       <BottomBar>
         <Button variant="primary" className="min-h-14 w-full" onClick={onExit}>
-          오늘 공부로
+          오늘 공부로 돌아가기
         </Button>
       </BottomBar>
     </section>

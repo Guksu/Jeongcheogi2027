@@ -156,7 +156,7 @@ export function completeDay(progress: Progress, day: number, today: string): Pro
   return { ...progress, roadmapDoneOn: { ...progress.roadmapDoneOn, [String(day)]: today } }
 }
 
-/** today에 stage가 된 개념을 다음에 되살릴 날짜. 남은 간격이 없으면 '' */
+/** today에 stage가 된 개념을 다음에 복습할 날짜. 남은 간격이 없으면 '' */
 function dueAfter(stage: number, config: ExamConfig, today: string): string {
   const gap = config.roadmap.reviewGapsDays[stage]
   return gap === undefined ? '' : addDays(today, gap)
@@ -194,13 +194,13 @@ export function markConceptRead(
 }
 
 /**
- * 오늘 되살릴 개념 id.
+ * 오늘 복습할 개념 id.
  * - 대상: readConceptIds에 있고 concepts에도 있는 개념 가운데
  *   (a) conceptReviews의 dueOn이 빈 문자열이 아니고 today 이전이거나 today인 것,
  *   (b) conceptReviews에 없는 것(로드맵이 생기기 전에 읽은 개념. 오늘이 due인 것으로 본다).
  * - 순서: dueOn이 이른 것부터((b)는 today로 본다), 같으면 orderConcepts 순서.
  *   과목이나 주요항목이 설정에 없어 orderConcepts에서 빠지는 개념은 목록에도 없으므로 뺀다.
- * - maxReviewsPerDay에서 오늘 이미 되살린 수(reviewedTodayCount)를 뺀 만큼만 돌려준다(0보다 작아지지 않는다).
+ * - maxReviewsPerDay에서 오늘 이미 복습한 수(reviewedTodayCount)를 뺀 만큼만 돌려준다(0보다 작아지지 않는다).
  */
 export function dueReviewIds(
   concepts: Concept[],
@@ -222,16 +222,16 @@ export function dueReviewIds(
   )
 }
 
-/** 오늘 되살린 개념 수 (reviewedOn이 today인 것) */
+/** 오늘 복습한 개념 수 (reviewedOn이 today인 것) */
 export function reviewedTodayCount(progress: Progress, today: string): number {
   return Object.values(progress.conceptReviews).filter((review) => review.reviewedOn === today).length
 }
 
-/** remembered: 기억남 / fuzzy: 가물가물 */
+/** remembered: 기억나요 / fuzzy: 가물가물해요 */
 export type ReviewRating = 'remembered' | 'fuzzy'
 
 /**
- * 되살린 결과를 적는다. reviewedOn은 늘 today가 된다.
+ * 복습한 결과를 적는다. reviewedOn은 늘 today가 된다.
  * - remembered: stage를 1 올린다. 올린 stage가 reviewGapsDays의 길이보다 작으면 dueOn = today + reviewGapsDays[올린 stage],
  *   같거나 크면 복습을 모두 마친 것이라 dueOn = ''.
  * - fuzzy: stage를 0으로 돌리고 dueOn = today + reviewGapsDays[0].
@@ -295,7 +295,7 @@ function fillMixed(
 }
 
 /**
- * 그날의 마무리 문제를 고른다. 필기 문제만, deletedIn2027인 것은 빼고, 겹치지 않게 고른다.
+ * 그날의 문제(오늘의 문제)를 고른다. 필기 문제만, deletedIn2027인 것은 빼고, 겹치지 않게 고른다.
  * 개념과 문제는 relatedItems(src/lib/concepts.ts)의 규칙으로 잇는다(문제의 topic이 개념의 topics에 있으면 이어진 것).
  * 같은 입력이면 늘 같은 결과다(무작위를 쓰지 않는다).
  * - learn인 날(모두 quizSize개까지)
@@ -334,17 +334,17 @@ export function dayQuiz(
 /** 하루치 할 일 */
 export interface DayPlan {
   day: RoadmapDay
-  /** 오늘 되살릴 개념 id (dueReviewIds) */
+  /** 오늘 복습할 개념 id (dueReviewIds) */
   reviewIds: string[]
-  /** 오늘 이미 되살린 수 (reviewedTodayCount) */
+  /** 오늘 이미 복습한 수 (reviewedTodayCount) */
   reviewedToday: number
   /** 오늘 새로 읽을 개념 id. recap인 날은 빈 배열 */
   newIds: string[]
   /** newIds 가운데 아직 읽지 않은 것 */
   unreadIds: string[]
-  /** 마무리 문제 (dayQuiz) */
+  /** 오늘의 문제 (dayQuiz) */
   quiz: WrittenQuestion[]
-  /** 그날을 끝낼 수 있는가: unreadIds가 비었는가 (되살리기는 건너뛸 수 있다) */
+  /** 그날을 끝낼 수 있는가: unreadIds가 비었는가 (복습은 건너뛸 수 있다) */
   canComplete: boolean
 }
 
@@ -371,7 +371,7 @@ export function planDay(
   }
 }
 
-/** 걸리는 시간 어림(분). 되살리기는 reviewIds 수, 새 개념은 newIds 수, 문제는 quiz 수에 minutesPer를 곱한다 */
+/** 걸리는 시간 어림(분). 복습은 reviewIds 수, 새 개념은 newIds 수, 문제는 quiz 수에 minutesPer를 곱한다 */
 export function estimateMinutes(
   plan: DayPlan,
   config: ExamConfig,

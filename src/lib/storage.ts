@@ -28,11 +28,11 @@ export interface Progress {
 
 /** 개념 하나의 복습 상태 */
 export interface ConceptReview {
-  /** 지금까지 '기억남'으로 넘긴 횟수. 복습 간격(reviewGapsDays)의 몇 번째를 쓸지 정한다 */
+  /** 지금까지 '기억나요'로 넘긴 횟수. 복습 간격(reviewGapsDays)의 몇 번째를 쓸지 정한다 */
   stage: number
-  /** 다음에 되살릴 날짜(YYYY-MM-DD, 현지 날짜). 복습을 모두 마친 개념은 빈 문자열 */
+  /** 다음에 복습할 날짜(YYYY-MM-DD, 현지 날짜). 복습을 모두 마친 개념은 빈 문자열 */
   dueOn: string
-  /** 마지막으로 되살린 날짜(YYYY-MM-DD). 아직 한 번도 되살리지 않았으면 빈 문자열 */
+  /** 마지막으로 복습한 날짜(YYYY-MM-DD). 아직 한 번도 복습하지 않았으면 빈 문자열 */
   reviewedOn: string
 }
 

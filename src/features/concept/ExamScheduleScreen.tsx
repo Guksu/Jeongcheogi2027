@@ -29,7 +29,7 @@ export function ExamScheduleScreen({ schedule, status, today }: ExamScheduleScre
 
   const pace = (
     <Surface as="section" aria-labelledby={paceId} className="lg:p-5!">
-      <SectionHeader id={paceId} title="내 진행" className="mb-2!" />
+      <SectionHeader id={paceId} title="내 진도" className="mb-2!" />
       <RoadmapProgress status={status} />
     </Surface>
   )
@@ -38,15 +38,15 @@ export function ExamScheduleScreen({ schedule, status, today }: ExamScheduleScre
     <Columns aside={pace}>
       <PageHeader
         title={`${schedule.year}년 시험 일정`}
-        subtitle={`정보처리기사 · 한 해 ${schedule.rounds.length}번`}
+        subtitle={`정보처리기사 · 1년에 ${schedule.rounds.length}번`}
         titleRef={titleRef}
       />
       {!schedule.verified && (
         <div className="mb-6 text-sub text-pretty text-ink-sub">
-          <p className="font-semibold text-ink">공식 공고와 아직 대조하지 못한 날짜예요.</p>
+          <p className="font-semibold text-ink">아직 공식 공고로 확인하지 못한 날짜예요.</p>
           <p className="mt-1">
-            공고를 정리한 다른 자료에서 옮겨 틀릴 수 있어요. 최종 합격자 발표는 종목에 따라 두 날짜
-            가운데 하루예요. 원서를 내기 전에{' '}
+            다른 자료에서 옮긴 것이라 틀릴 수 있어요. 최종 합격자 발표일은 두 날짜 중 하루예요. 접수하기
+            전에{' '}
             <a
               href={schedule.sourceUrl}
               target="_blank"

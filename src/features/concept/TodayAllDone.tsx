@@ -17,7 +17,7 @@ interface TodayAllDoneProps {
   onReview: (ids: string[]) => void
 }
 
-/** 로드맵을 모두 끝낸 뒤의 화면. 되살리기는 날짜가 돌아오는 대로 계속한다 */
+/** 로드맵을 모두 끝낸 뒤의 화면. 복습은 날짜가 돌아오는 대로 계속한다 */
 export function TodayAllDone({
   total,
   reviewIds,
@@ -33,8 +33,8 @@ export function TodayAllDone({
     <>
       <Columns aside={aside}>
         <PageHeader
-          title="로드맵을 모두 끝냈어요"
-          subtitle={`축하해요. ${total}일치 공부를 다 해냈어요.`}
+          title={`${total}일 공부를 모두 끝냈어요`}
+          subtitle="축하해요. 모든 개념을 한 번씩 읽었어요."
           titleRef={titleRef}
         />
         <div className="grid grid-cols-1 gap-3">
@@ -45,14 +45,13 @@ export function TodayAllDone({
                 className="mt-4 min-w-40 max-lg:hidden"
                 onClick={() => onReview(reviewIds)}
               >
-                되살리기 시작
+                복습하기
               </Button>
             )}
           </TodayReviewTask>
-          <TodayTask title="이제 이렇게 공부해요">
+          <TodayTask title="이제 할 것">
             <p className="text-ink-sub">
-              다시 보고 싶은 글은 위의 ‘전체 개념’에서 찾을 수 있어요. 필기 CBT 탭에서는 모의고사로
-              실력을 확인할 수 있어요.
+              다시 읽고 싶은 개념은 ‘전체 개념’에 있어요. 실력은 필기 CBT 탭의 모의고사로 확인해요.
             </p>
           </TodayTask>
         </div>
@@ -61,7 +60,7 @@ export function TodayAllDone({
         <div className="lg:hidden">
           <BottomBar>
             <Button variant="primary" className="w-full" onClick={() => onReview(reviewIds)}>
-              되살리기 시작
+              복습하기
             </Button>
           </BottomBar>
         </div>

@@ -16,7 +16,7 @@ interface TodayFinishedProps {
   /** 내일 날짜로 짠 다음 날 분량 */
   tomorrow: DayPlan
   concepts: Concept[]
-  /** 건너뛰어 남은 되살리기 */
+  /** 건너뛰어 남은 복습 */
   reviewIds: string[]
   reviewedToday: number
   aside: ReactNode
@@ -43,7 +43,7 @@ export function TodayFinished({
     <Columns aside={aside}>
       <PageHeader
         title="오늘 공부를 끝냈어요"
-        subtitle="내일 이어서 하면 돼요"
+        subtitle="수고했어요. 내일 이어서 해요."
         titleRef={titleRef}
       />
       <div className="grid grid-cols-1 gap-3">
@@ -53,7 +53,7 @@ export function TodayFinished({
               className="mt-4 max-lg:w-full lg:min-w-40"
               onClick={() => onReview(reviewIds)}
             >
-              되살리기 시작
+              복습하기
             </Button>
           </TodayReviewTask>
         )}
@@ -63,7 +63,7 @@ export function TodayFinished({
           </p>
           {day.kind === 'recap' ? (
             <p className="mt-3 tabular-nums">
-              정리하는 날이에요. 새 개념 없이 이번 주에 읽은 {day.conceptIds.length}개를 섞어 풀어요.
+              정리하는 날이에요. 이번 주에 읽은 {day.conceptIds.length}개에서 문제를 풀어요.
             </p>
           ) : (
             <ul className="mt-3 grid grid-cols-1 gap-3">
@@ -83,7 +83,7 @@ export function TodayFinished({
             </ul>
           )}
           <Button className="mt-4 max-lg:w-full lg:min-w-40" onClick={onExtra}>
-            하루 더 하기
+            내일 것 미리 하기
           </Button>
         </TodayTask>
       </div>

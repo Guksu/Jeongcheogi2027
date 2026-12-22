@@ -61,7 +61,7 @@ export function TodayPlan({
   /** 지금 할 차례 */
   const next =
     plan.reviewIds.length > 0
-      ? { task: 'review', label: '되살리기 시작', run: () => onReview(plan.reviewIds) }
+      ? { task: 'review', label: '복습하기', run: () => onReview(plan.reviewIds) }
       : firstUnread !== undefined
         ? {
             task: 'learn',
@@ -87,7 +87,7 @@ export function TodayPlan({
         <PageHeader
           eyebrow={
             <span className="tabular-nums">
-              {day.week}주차 · {day.day}일째 / {total}일
+              {day.week}주차 · {total}일 중 {day.day}일째
             </span>
           }
           title="오늘 공부"
@@ -97,8 +97,8 @@ export function TodayPlan({
 
         {isStart && (
           <div className="mb-6 text-ink-sub">
-            <p>하루에 약 1시간씩, {total}일 동안 모든 개념을 순서대로 읽는 로드맵이에요.</p>
-            <p className="mt-1">쉰 날이 있으면 남은 날이 그만큼 뒤로 밀려요. 몰아서 하지 않아도 돼요.</p>
+            <p>하루 1시간쯤, {total}일이면 모든 개념을 한 번씩 읽어요.</p>
+            <p className="mt-1">쉬는 날이 있어도 괜찮아요. 쉰 만큼 뒤로 밀릴 뿐이에요.</p>
           </div>
         )}
 
@@ -107,21 +107,21 @@ export function TodayPlan({
             left={plan.reviewIds.length}
             done={plan.reviewedToday}
             minutes={minutes.review}
-            hint="제목만 보고 뜻을 떠올려요. 건너뛰고 아래부터 해도 돼요."
+            hint="제목을 보고 뜻을 떠올린 뒤 설명을 확인해요."
           >
             {primaryIn('review')}
           </TodayReviewTask>
 
           {day.kind === 'recap' ? (
-            <TodayTask title="정리하는 날이에요">
+            <TodayTask title="정리하는 날">
               <p className="text-ink-sub tabular-nums">
-                새 개념 없이 이번 주에 읽은 {day.conceptIds.length}개를 섞어 풀어요
+                새 개념은 없어요. 이번 주에 읽은 {day.conceptIds.length}개에서 문제를 풀어요.
               </p>
             </TodayTask>
           ) : (
             <TodayTask
-              title="새 개념"
-              aside={`읽음 ${plan.newIds.length - unread} / ${plan.newIds.length}`}
+              title="오늘 읽을 개념"
+              aside={`${plan.newIds.length - unread} / ${plan.newIds.length}개 읽음`}
             >
               <ul className="-mb-3 divide-y divide-line">
                 {plan.newIds.map((id) => {
@@ -144,21 +144,21 @@ export function TodayPlan({
           )}
 
           <TodayTask
-            title={hasQuiz ? '마무리 문제' : '마무리'}
-            aside={hasQuiz ? `약 ${minutes.quiz}분` : undefined}
+            title={hasQuiz ? '오늘의 문제' : '마무리'}
+            aside={hasQuiz ? `${plan.quiz.length}문제 · 약 ${minutes.quiz}분` : undefined}
           >
             {plan.canComplete ? (
               <p className="text-ink-sub tabular-nums">
                 {hasQuiz
-                  ? `${plan.quiz.length}문제를 풀면 오늘 공부가 끝나요`
-                  : '오늘은 풀 문제가 없어요. 여기서 끝내면 돼요.'}
+                  ? '다 풀면 오늘 공부가 끝나요.'
+                  : '오늘은 풀 문제가 없어요.'}
               </p>
             ) : (
               <p className="flex items-start gap-2 text-ink-sub tabular-nums">
                 <TodayIcon name="lock" className="mt-0.5 size-5 text-ink-mute" />
                 <span className="min-w-0">
-                  아직 잠겨 있어요. 새 개념 {unread}개를 더 읽으면{' '}
-                  {hasQuiz ? `${plan.quiz.length}문제를 풀 수 있어요.` : '오늘 공부를 끝낼 수 있어요.'}
+                  남은 개념 {unread}개를 읽으면{' '}
+                  {hasQuiz ? '풀 수 있어요.' : '오늘 공부를 끝낼 수 있어요.'}
                 </span>
               </p>
             )}

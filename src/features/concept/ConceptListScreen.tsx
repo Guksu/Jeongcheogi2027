@@ -80,7 +80,7 @@ export function ConceptListScreen({
         subtitle={
           total > 0 && (
             <span className="tabular-nums">
-              {total}개 가운데 {read}개를 읽었어요
+              {total}개 중 {read}개를 읽었어요
             </span>
           )
         }
@@ -116,7 +116,7 @@ export function ConceptListScreen({
               // 넓은 화면에서는 같은 수가 왼쪽 목차에 보인다
               aside={
                 <span className="lg:hidden">
-                  읽음 {group.read} / {group.total}
+                  {group.read} / {group.total}개 읽음
                 </span>
               }
               className={subjectId === 'all' ? '' : 'sr-only'}

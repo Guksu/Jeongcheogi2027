@@ -66,7 +66,7 @@ export function RoadmapScreen({
     <Columns aside={summary} asideNarrow="hide">
       <PageHeader
         title="로드맵"
-        subtitle="하루치를 끝내면 다음 날로 넘어가고, 쉬면 뒤로 밀려요"
+        subtitle="하루치를 끝내면 다음 날로 넘어가요. 쉬어도 순서는 그대로예요."
         titleRef={titleRef}
       />
       {/* 넓은 화면에서는 같은 요약이 오른쪽 칸에 보인다 */}

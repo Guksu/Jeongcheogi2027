@@ -27,7 +27,7 @@ import { RoadmapScreen } from './RoadmapScreen'
 import { TodayScreen } from './TodayScreen'
 import { unitKey } from './unitKey'
 
-/** 세 화면 위에 여는 집중 화면. 되살릴 개념과 풀 문제는 시작할 때 정해 두어 도중에 바뀌지 않는다 */
+/** 세 화면 위에 여는 집중 화면. 복습할 개념과 풀 문제는 시작할 때 정해 두어 도중에 바뀌지 않는다 */
 type Activity =
   | { kind: 'read'; id: string }
   | { kind: 'review'; concepts: Concept[] }
@@ -42,7 +42,7 @@ const EXIT_LABELS: Record<ConceptView, { back: string; short: string; finish: st
   exam: { back: '오늘 공부', short: '오늘 공부', finish: '오늘 공부로' },
 }
 
-/** 개념 탭. 오늘 공부·로드맵·전체 개념·시험 일정을 오가고, 읽기·되살리기·문제 풀이는 그 위에 연다 */
+/** 개념 탭. 오늘 공부·로드맵·전체 개념·시험 일정을 오가고, 읽기·복습·문제 풀이는 그 위에 연다 */
 export function ConceptTab() {
   const { items } = useStudyItems()
   const { progress, saveFailed, updateProgress } = useProgress()
@@ -56,7 +56,7 @@ export function ConceptTab() {
   const [activity, setActivity] = useState<Activity | null>(null)
   /** 지금 화면에 어떻게 왔는지. first: 앱을 처음 열었다 / read: 읽다가 돌아왔다 / other: 그 밖 */
   const [arrival, setArrival] = useState<'first' | 'read' | 'other'>('first')
-  /** '하루 더 하기'를 고른 날 번호와 그때의 날짜. 그날을 끝내거나 날짜가 바뀌면 힘을 잃는다 */
+  /** '내일 것 미리 하기'를 고른 날 번호와 그때의 날짜. 그날을 끝내거나 날짜가 바뀌면 힘을 잃는다 */
   const [extra, setExtra] = useState<{ day: number; on: string } | null>(null)
   /** 펼쳐 둔 주차. 손대기 전(null)에는 지금 하는 주만 펼친다 */
   const [openWeeks, setOpenWeeks] = useState<number[] | null>(null)
@@ -168,7 +168,7 @@ export function ConceptTab() {
     if (current.kind === 'quiz') {
       return (
         <DayQuizScreen
-          title={`${current.day}일째 마무리 문제`}
+          title={`${current.day}일째 문제 결과`}
           questions={current.questions}
           bookmarks={progress.bookmarks}
           onToggleBookmark={(id) =>

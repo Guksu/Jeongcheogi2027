@@ -8,7 +8,7 @@ import { ReviewCard } from './ReviewCard'
 import { ReviewDone } from './ReviewDone'
 
 export interface ReviewScreenProps {
-  /** 오늘 되살릴 개념 (순서대로). 화면에 들어올 때 정한 목록이고, 도중에 바뀌지 않는다 */
+  /** 오늘 복습할 개념 (순서대로). 화면에 들어올 때 정한 목록이고, 도중에 바뀌지 않는다 */
   concepts: Concept[]
   /** 개념 하나를 떠올린 결과. 부르면 바로 학습 기록에 적힌다 */
   onRate: (conceptId: string, rating: ReviewRating) => void
@@ -19,7 +19,7 @@ export interface ReviewScreenProps {
 /** 버튼이 같은 자리에서 바뀐 뒤 이 시간(밀리초) 안에 누른 것은 연달아 누른 것으로 본다 */
 const DOUBLE_PRESS_MS = 400
 
-/** 되살리기: 전에 읽은 개념을 제목만 보고 떠올린 뒤 스스로 표시하는 화면 */
+/** 복습: 전에 읽은 개념을 제목만 보고 떠올린 뒤 스스로 표시하는 화면 */
 export function ReviewScreen({ concepts, onRate, onExit }: ReviewScreenProps) {
   useImmersive(true)
   const [ratings, setRatings] = useState<ReviewRating[]>([])
@@ -43,10 +43,10 @@ export function ReviewScreen({ concepts, onRate, onExit }: ReviewScreenProps) {
   }
 
   return (
-    <section aria-label="되살리기" className="mx-auto max-w-3xl lg:max-w-2xl">
+    <section aria-label="복습" className="mx-auto max-w-3xl lg:max-w-2xl">
       <div className="flex items-center justify-between gap-4">
         <p className="font-semibold">
-          되살리기{' '}
+          복습{' '}
           <span className="tabular-nums">
             {index + 1} / {total}
           </span>
@@ -55,7 +55,7 @@ export function ReviewScreen({ concepts, onRate, onExit }: ReviewScreenProps) {
           그만두기
         </Button>
       </div>
-      <ProgressBar label="되살리기 진행" value={index + 1} max={total} className="mt-1 mb-4" />
+      <ProgressBar label="복습 진행" value={index + 1} max={total} className="mt-1 mb-4" />
 
       {/* key를 바꿔 장마다 제목을 새로 만들고 포커스를 옮긴다 */}
       <ReviewCard

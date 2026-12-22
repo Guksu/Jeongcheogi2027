@@ -399,7 +399,7 @@ describe('dueReviewIds, reviewedTodayCount', () => {
     expect(dueReviewIds(concepts, before, wide, TODAY)).toEqual(['t3', 't2', 'd1', 't1'])
   })
 
-  it('복습 상태가 없는 예전 개념은 오늘 되살릴 것으로 본다', () => {
+  it('복습 상태가 없는 예전 개념은 오늘 복습할 것으로 본다', () => {
     const before = progress({
       readConceptIds: ['t1', 't2', 't3'],
       conceptReviews: { t2: review(), t3: review({ dueOn: '2027-01-09' }) },
@@ -415,7 +415,7 @@ describe('dueReviewIds, reviewedTodayCount', () => {
     expect(dueReviewIds(concepts, before, config, TODAY)).toEqual([])
   })
 
-  it('상한에서 오늘 이미 되살린 수를 뺀다', () => {
+  it('상한에서 오늘 이미 복습한 수를 뺀다', () => {
     const done = review({ dueOn: '2027-01-13', reviewedOn: TODAY })
     const reviewed = (count: number) =>
       progress({
@@ -601,7 +601,7 @@ describe('planDay, estimateMinutes', () => {
     expect(estimateMinutes(result, config)).toEqual({ review: 1, learn: 30, quiz: 4, total: 35 })
   })
 
-  it('새 개념을 모두 읽으면 되살리기가 남아도 끝낼 수 있다', () => {
+  it('새 개념을 모두 읽으면 복습이 남아도 끝낼 수 있다', () => {
     const result = plan(1, progress({ readConceptIds: ['t1', 't2', 'd1'] }))
     expect(result.reviewIds).toHaveLength(3)
     expect(result.canComplete).toBe(true)

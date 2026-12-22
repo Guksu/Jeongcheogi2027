@@ -100,7 +100,7 @@ describe('학습 기록 저장', () => {
     const conceptReviews = {
       good,
       finished,
-      // 마지막으로 되살린 날짜만 이상하면 그 칸만 비운다
+      // 마지막으로 복습한 날짜만 이상하면 그 칸만 비운다
       oddReviewedOn: { ...good, reviewedOn: 3 },
       text: '글',
       empty: null,

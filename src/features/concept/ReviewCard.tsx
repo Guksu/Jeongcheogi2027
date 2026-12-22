@@ -16,12 +16,12 @@ interface ReviewCardProps {
   onRate: (rating: ReviewRating) => void
 }
 
-/** Enter를 누르고 있을 때 답 보기와 표시가 저절로 이어지지 않게 한다 */
+/** Enter를 누르고 있을 때 설명 보기와 표시가 저절로 이어지지 않게 한다 */
 function ignoreHeldEnter(event: KeyboardEvent) {
   if (event.key === 'Enter' && event.repeat) event.preventDefault()
 }
 
-/** 되살릴 개념 한 장. 개념이 바뀌면 key로 새로 만든다 */
+/** 복습할 개념 한 장. 개념이 바뀌면 key로 새로 만든다 */
 export function ReviewCard({ concept, answerOpen, onOpenAnswer, onRate }: ReviewCardProps) {
   const promptId = useId()
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -92,19 +92,19 @@ export function ReviewCard({ concept, answerOpen, onOpenAnswer, onRate }: Review
       )}
 
       <BottomBar>
-        <div role="group" aria-label="되살리기" onKeyDown={ignoreHeldEnter}>
+        <div role="group" aria-label="복습" onKeyDown={ignoreHeldEnter}>
           {answerOpen ? (
             <div className="grid grid-cols-2 gap-3">
               <Button className="min-h-14" onClick={() => onRate('fuzzy')}>
-                가물가물
+                가물가물해요
               </Button>
               <Button variant="primary" className="min-h-14" onClick={() => onRate('remembered')}>
-                기억남
+                기억나요
               </Button>
             </div>
           ) : (
             <Button variant="primary" className="min-h-14 w-full" onClick={onOpenAnswer}>
-              답 보기
+              설명 보기
             </Button>
           )}
         </div>

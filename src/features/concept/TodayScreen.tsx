@@ -16,7 +16,7 @@ interface TodayScreenProps {
   items: StudyItem[]
   progress: Progress
   today: string
-  /** 오늘 분량을 끝낸 뒤 '하루 더 하기'를 골랐는지 */
+  /** 오늘 분량을 끝낸 뒤 '내일 것 미리 하기'를 골랐는지 */
   isExtra: boolean
   nowLabel: NowLabel
   /** 읽다가 나온 개념. 없으면 null */

@@ -15,7 +15,7 @@ interface DayQuizResultProps {
   onComplete: () => void
 }
 
-/** 마무리 문제의 결과. 문제 수가 적어 합격·과락은 따지지 않는다 */
+/** 오늘의 문제의 결과. 문제 수가 적어 합격·과락은 따지지 않는다 */
 export function DayQuizResult({ title, session, onComplete }: DayQuizResultProps) {
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
   const scored = scoredQuestions(session).length
@@ -23,9 +23,9 @@ export function DayQuizResult({ title, session, onComplete }: DayQuizResultProps
   const unanswered = unansweredCount(session)
 
   function summary() {
-    if (session.questions.length === 0) return '오늘은 풀 문제가 없어요'
-    if (scored === 0) return '답한 문제가 없어 채점하지 않았어요'
-    return `${scored}문제 가운데 ${scored - wrong.length}문제를 맞혔어요`
+    if (session.questions.length === 0) return '오늘은 풀 문제가 없어요.'
+    if (scored === 0) return '답한 문제가 없어서 채점하지 않았어요.'
+    return `${scored}문제 중 ${scored - wrong.length}문제를 맞혔어요`
   }
 
   return (

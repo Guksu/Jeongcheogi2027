@@ -46,7 +46,7 @@ export function RoadmapDayRow({
       <div className="col-span-2 min-w-0 lg:col-span-1">
         {day.kind === 'recap' ? (
           <p className="py-2 text-ink-sub tabular-nums">
-            정리하는 날 · 이번 주 {day.conceptIds.length}개 섞어 풀기
+            정리하는 날 · 이번 주 개념 {day.conceptIds.length}개 문제 풀기
           </p>
         ) : (
           <ul>

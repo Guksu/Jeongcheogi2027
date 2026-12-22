@@ -182,12 +182,12 @@ export interface RoadmapConfig {
   recapEvery: number
   /** 복습 간격(일). 읽은 뒤 첫 복습까지, 그다음 복습까지 … 순서대로 */
   reviewGapsDays: number[]
-  /** 하루에 되살리는 개념 수의 위 한계 */
+  /** 하루에 복습하는 개념 수의 위 한계 */
   maxReviewsPerDay: number
-  /** 배우는 날의 마무리 문제 수 */
+  /** 배우는 날의 오늘의 문제 수 */
   quizSize: number
   /** 정리하는 날의 문제 수 */
   recapQuizSize: number
-  /** 걸리는 시간 어림(분): 되살리기 하나, 새 개념 하나, 문제 하나 */
+  /** 걸리는 시간 어림(분): 복습 하나, 새 개념 하나, 문제 하나 */
   minutesPer: { review: number; concept: number; question: number }
 }

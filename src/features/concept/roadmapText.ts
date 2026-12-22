@@ -8,11 +8,11 @@ export function formatMonthDay(key: string): string {
   return `${Number(month)}월 ${Number(day)}일`
 }
 
-/** "약 60분 · 되살리기 9개, 새 개념 3개, 문제 8개". 없는 묶음은 뺀다 */
+/** "약 60분 · 복습 9개, 개념 3개, 문제 8개". 없는 묶음은 뺀다 */
 export function planSummary(plan: DayPlan, minutes: number): string {
   const parts = [
-    { name: '되살리기', count: plan.reviewIds.length },
-    { name: '새 개념', count: plan.newIds.length },
+    { name: '복습', count: plan.reviewIds.length },
+    { name: '개념', count: plan.newIds.length },
     { name: '문제', count: plan.quiz.length },
   ]
     .filter((part) => part.count > 0)
@@ -32,5 +32,5 @@ export function dayState(day: RoadmapDay, progress: Progress, status: RoadmapSta
 export type NowLabel = '오늘' | '다음'
 
 export function dayStateLabel(state: DayState, nowLabel: NowLabel): string {
-  return { done: '끝냄', now: nowLabel, left: '남음' }[state]
+  return { done: '끝냄', now: nowLabel, left: '아직' }[state]
 }
