@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { CardTab } from './features/card/CardTab'
 import { CodeTab } from './features/code/CodeTab'
+import { keepVisibleX } from './features/code/keepVisible'
 import { ImportTab } from './features/import/ImportTab'
 import { WrittenTab } from './features/written/WrittenTab'
 import { examConfig } from './lib/examConfig'
@@ -17,6 +18,19 @@ type TabId = (typeof TABS)[number]['id']
 /** 탭 틀 */
 export default function App() {
   const [tab, setTab] = useState<TabId>('written')
+  const navRef = useRef<HTMLElement>(null)
+
+  // 탭 줄이 넘칠 때도 고른 탭이 보이게 한다. 처음 그릴 때, 탭을 바꿀 때, 폭이 바뀔 때 맞춘다
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    if (!nav) return
+    const observer = new ResizeObserver(() => {
+      const selected = nav.querySelector<HTMLElement>('[aria-selected="true"]')
+      if (selected) keepVisibleX(nav, selected)
+    })
+    observer.observe(nav)
+    return () => observer.disconnect()
+  }, [tab])
 
   return (
     <div className="mx-auto min-h-dvh max-w-3xl px-4 pb-16">
@@ -29,8 +43,13 @@ export default function App() {
         )}
       </header>
 
-      <nav aria-label="학습 메뉴" className="-mx-4 overflow-x-auto border-b border-zinc-200 px-4">
-        <div role="tablist" className="flex gap-1">
+      {/* 480px보다 좁으면 네 탭이 한 줄에 들어가게 글자와 여백을 줄인다 */}
+      <nav
+        ref={navRef}
+        aria-label="학습 메뉴"
+        className="scroll-hint-x -mx-4 overflow-x-auto border-b border-zinc-200 px-4 max-[370px]:px-1"
+      >
+        <div role="tablist" className="flex gap-1 max-[480px]:gap-0">
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -40,7 +59,7 @@ export default function App() {
               aria-selected={tab === t.id}
               aria-controls={tab === t.id ? `panel-${t.id}` : undefined}
               onClick={() => setTab(t.id)}
-              className={`-mb-px shrink-0 border-b-2 px-3 py-3 text-base font-medium whitespace-nowrap -outline-offset-2 ${
+              className={`-mb-px shrink-0 border-b-2 px-3 py-3 text-base font-medium whitespace-nowrap -outline-offset-2 max-[480px]:grow max-[480px]:px-1.5 max-[480px]:text-sm max-[370px]:px-[5.5px] max-[370px]:text-[15px] ${
                 tab === t.id
                   ? 'border-zinc-900 text-zinc-900'
                   : 'border-transparent text-zinc-500 hover:text-zinc-800'
