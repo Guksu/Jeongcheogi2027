@@ -18,7 +18,7 @@ export function ProgressBar({ value, max, label, className = '' }: ProgressBarPr
       aria-valuemin={0}
       aria-valuemax={Math.max(max, 0)}
       aria-valuenow={now}
-      className={`h-1.5 overflow-hidden rounded-full bg-fill-strong ${className}`}
+      className={`h-1.5 overflow-hidden rounded-full bg-track ${className}`}
     >
       {/* 폭을 바꾸면 배치를 다시 계산하므로 꽉 찬 막대를 왼쪽으로 밀어 둔다 */}
       <div

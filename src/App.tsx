@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { flushSync } from 'react-dom'
+import { ProgressBar } from './components/ProgressBar'
 import { CardTab } from './features/card/CardTab'
 import { CodeTab } from './features/code/CodeTab'
 import { ConceptTab } from './features/concept/ConceptTab'
 import { ImportTab } from './features/import/ImportTab'
 import { WrittenTab } from './features/written/WrittenTab'
 import { ImmersiveContext } from './hooks/useImmersive'
+import { useProgress } from './hooks/useProgress'
+import { builtinConcepts } from './lib/concepts'
 import { examConfig } from './lib/examConfig'
 
 /** shortLabel은 좁은 화면에서 보여 줄 이름. label에 들어 있는 낱말만 쓴다. icon은 24×24 선 그림의 경로 */
@@ -50,6 +53,9 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id']
 
+/** 머리줄과 본문이 같은 폭과 좌우 여백을 쓴다 */
+const CONTAINER = 'mx-auto max-w-3xl px-page lg:max-w-[75rem] lg:px-8'
+
 /** 탭 틀 */
 export default function App() {
   const [tab, setTab] = useState<TabId>('concept')
@@ -86,63 +92,72 @@ export default function App() {
   return (
     // --tab-bar는 화면 아래를 차지한 탭 줄의 높이. BottomBar도 이 값만큼 위로 올라간다
     <div
-      className={`mx-auto min-h-dvh max-w-3xl px-page pb-[calc(var(--tab-bar)+3rem)] [--tab-bar:0px] ${
+      className={`min-h-dvh pb-[calc(var(--tab-bar)+3rem)] [--tab-bar:0px] ${
         immersive ? '' : 'dock:[--tab-bar:calc(3.5rem+1px+env(safe-area-inset-bottom))]'
       }`}
     >
-      <header className={`pt-4 pb-2 sm:pt-6 ${immersive ? 'max-sm:hidden' : ''}`}>
-        <h1 className="text-sm font-semibold text-ink-mute">2027 정보처리기사</h1>
-        {!examConfig.verified && (
-          <p className="mt-1 text-sm text-ink-mute">
-            과목 구성은 출제기준 원문과 아직 대조하지 않았습니다.
-          </p>
-        )}
-      </header>
-
-      {/* 좁은 화면에서는 같은 탭 줄을 화면 아래로 옮긴다. 가로로 든 휴대폰에서는 위에 그대로 둔다 */}
-      <nav
-        aria-label="학습 메뉴"
-        className={`border-b border-line dock:fixed dock:inset-x-0 dock:bottom-0 dock:z-20 dock:border-t dock:border-b-0 dock:bg-surface dock:pb-[env(safe-area-inset-bottom)] ${
+      {/* 고정하는 조건과 높이는 index.css의 --app-header와 같아야 한다 */}
+      <header
+        className={`border-line sm:h-16 sm:border-b sm:bg-surface sm:not-low:sticky sm:not-low:top-0 sm:not-low:z-20 ${
           immersive ? 'max-sm:hidden' : ''
         }`}
       >
-        <div role="tablist" className="flex gap-1 dock:grid dock:grid-cols-5 dock:gap-0">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              id={`tab-${t.id}`}
-              role="tab"
-              type="button"
-              aria-label={t.label}
-              aria-selected={tab === t.id}
-              aria-controls={tab === t.id ? `panel-${t.id}` : undefined}
-              onClick={() => selectTab(t.id)}
-              className={`-mb-px min-h-12 border-b-2 px-3 py-3 text-base whitespace-nowrap -outline-offset-2 dock:mb-0 dock:flex dock:h-14 dock:flex-col dock:items-center dock:justify-center dock:gap-0.5 dock:border-b-0 dock:p-0 dock:text-xs ${
-                tab === t.id
-                  ? 'border-ink font-bold text-ink'
-                  : 'border-transparent font-medium text-ink-mute hover:text-ink'
-              }`}
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className="hidden size-6 dock:block"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={tab === t.id ? 2.25 : 1.75}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d={t.icon} />
-              </svg>
-              <span className="sm:hidden">{t.shortLabel}</span>
-              <span className="max-sm:hidden">{t.label}</span>
-            </button>
-          ))}
-        </div>
-      </nav>
+        <div className={`${CONTAINER} max-sm:pt-4 sm:flex sm:h-full sm:items-center sm:gap-4 lg:gap-8`}>
+          <h1 className="text-sub font-semibold whitespace-nowrap text-ink-mute sm:text-body sm:font-bold sm:text-ink">
+            2027 정보처리기사
+          </h1>
 
-      <main className="pt-4 sm:pt-8">
+          {/* 좁은 화면에서는 같은 탭 줄을 화면 아래로 옮긴다. 가로로 든 휴대폰에서는 위에 그대로 둔다 */}
+          <nav
+            aria-label="학습 메뉴"
+            className="border-line sm:h-full low:max-sm:mt-2 low:max-sm:border-b dock:fixed dock:inset-x-0 dock:bottom-0 dock:z-20 dock:border-t dock:bg-surface dock:pb-[env(safe-area-inset-bottom)]"
+          >
+            <div role="tablist" className="flex sm:h-full dock:grid dock:grid-cols-5">
+              {TABS.map((t) => (
+                <button
+                  key={t.id}
+                  id={`tab-${t.id}`}
+                  role="tab"
+                  type="button"
+                  aria-label={t.label}
+                  aria-selected={tab === t.id}
+                  aria-controls={tab === t.id ? `panel-${t.id}` : undefined}
+                  onClick={() => selectTab(t.id)}
+                  className={`relative flex min-h-12 items-center justify-center px-2 whitespace-nowrap -outline-offset-2 sm:px-3 md:px-4 dock:h-14 dock:flex-col dock:gap-0.5 dock:px-0 dock:text-caption ${
+                    tab === t.id
+                      ? 'font-semibold text-accent after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:bg-accent sm:after:inset-x-3 md:after:inset-x-4 dock:font-bold dock:after:hidden'
+                      : 'font-medium text-ink-sub hover:text-ink'
+                  }`}
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    className="hidden size-6 dock:block"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={tab === t.id ? 2.25 : 1.75}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d={t.icon} />
+                  </svg>
+                  <span className="md:hidden">{t.shortLabel}</span>
+                  <span className="max-md:hidden">{t.label}</span>
+                </button>
+              ))}
+            </div>
+          </nav>
+
+          <ReadCount />
+        </div>
+      </header>
+
+      <main className={`${CONTAINER} pt-4 sm:pt-8 lg:pt-10`}>
+        {!examConfig.verified && (
+          <p className={`mb-4 text-sub text-ink-mute ${immersive ? 'max-sm:hidden' : ''}`}>
+            과목 구성은 출제기준 원문과 아직 대조하지 않았습니다.
+          </p>
+        )}
         {/* 다른 탭을 보고 와도 풀던 문제와 붙여 넣은 글이 남아 있도록 화면을 숨기기만 한다 */}
         {TABS.map(({ id, Screen }) => (
           <TabPanel key={id} id={id} selected={tab === id} onImmersiveChange={changeRequests}>
@@ -150,6 +165,23 @@ export default function App() {
           </TabPanel>
         ))}
       </main>
+    </div>
+  )
+}
+
+/** 머리줄 오른쪽 끝의 읽은 개념 수. 기록이 바뀔 때 탭 화면까지 다시 그리지 않게 따로 둔다 */
+function ReadCount() {
+  const { progress } = useProgress()
+  const readIds = new Set(progress.readConceptIds)
+  const total = builtinConcepts.length
+  const read = builtinConcepts.filter((concept) => readIds.has(concept.id)).length
+
+  return (
+    <div className="ml-auto flex items-center gap-3 max-lg:hidden">
+      <p className="text-sub whitespace-nowrap text-ink-sub tabular-nums">
+        읽은 개념 {read} / {total}
+      </p>
+      <ProgressBar value={read} max={total} label="읽은 개념" className="w-24" />
     </div>
   )
 }

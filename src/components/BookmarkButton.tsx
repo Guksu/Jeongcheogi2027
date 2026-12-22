@@ -9,7 +9,7 @@ export function BookmarkButton({ pressed, onToggle }: BookmarkButtonProps) {
       type="button"
       aria-pressed={pressed}
       onClick={onToggle}
-      className={`-mt-2 -mr-2 flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-sm hover:text-ink ${
+      className={`-mt-2 -mr-2 flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-sub hover:text-ink ${
         pressed ? 'font-semibold text-ink' : 'text-ink-sub'
       }`}
     >

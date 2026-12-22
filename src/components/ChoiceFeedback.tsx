@@ -19,7 +19,7 @@ export function choiceBorder({ question, number, selected }: ChoiceFeedbackProps
 export function choiceTone({ question, number, selected }: ChoiceFeedbackProps): string {
   if (number === question.answer) return 'border-good bg-good-soft'
   if (number === selected) return 'border-bad bg-bad-soft'
-  return 'border-transparent bg-fill'
+  return 'border-line bg-surface'
 }
 
 /** 채점한 뒤 선지 아래에 붙는 정답/오답 표시와 이유 */
@@ -31,12 +31,12 @@ export function ChoiceFeedback({ question, number, selected }: ChoiceFeedbackPro
   return (
     <>
       {(isAnswer || isMine) && (
-        <p className={`text-sm font-semibold ${isAnswer ? 'text-good' : 'text-bad'}`}>
+        <p className={`text-sub font-semibold ${isAnswer ? 'text-good' : 'text-bad'}`}>
           {isAnswer ? '정답' : '오답'}
           {isMine && ' (내가 고른 답)'}
         </p>
       )}
-      {why && <p className="text-base whitespace-pre-wrap text-ink-sub">{why}</p>}
+      {why && <p className="mt-0.5 whitespace-pre-wrap text-ink-sub">{why}</p>}
     </>
   )
 }

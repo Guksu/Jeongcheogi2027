@@ -16,7 +16,7 @@ interface TagProps {
 export function Tag({ tone = 'neutral', children }: TagProps) {
   return (
     <span
-      className={`inline-block rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${TONES[tone]}`}
+      className={`inline-block rounded-md px-2 py-0.5 text-caption font-semibold whitespace-nowrap ${TONES[tone]}`}
     >
       {children}
     </span>

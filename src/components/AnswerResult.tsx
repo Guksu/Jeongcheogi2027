@@ -22,7 +22,7 @@ export function AnswerResult({
       <div role="status">
         {revealed && (
           <p
-            className={`mt-6 text-lg font-bold ${isCorrect ? 'text-good' : 'text-bad'}`}
+            className={`mt-6 text-title-4 font-bold ${isCorrect ? 'text-good' : 'text-bad'}`}
           >
             {isCorrect ? '정답입니다.' : '오답입니다.'} 정답은 {question.answer}번입니다.
           </p>
@@ -31,7 +31,7 @@ export function AnswerResult({
       {revealed && (
         <div className="mt-2">
           <Heading className="sr-only">해설</Heading>
-          <p className="whitespace-pre-wrap">{question.explanation}</p>
+          <p className="max-w-[44rem] text-read whitespace-pre-wrap">{question.explanation}</p>
         </div>
       )}
     </>

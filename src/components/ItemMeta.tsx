@@ -7,7 +7,7 @@ export function ItemMeta({ item }: { item: BaseItem }) {
     item.sourceType === 'past' ? `기출 ${formatExamYear(item.examYear)}`.trim() : '예상 문제'
 
   return (
-    <div className="text-sm text-ink-mute">
+    <div className="text-sub text-ink-mute">
       <p>
         <span className="font-semibold text-ink-sub">{source}</span>
         {` · ${subjectName(item.subject)} · ${item.topic}`}

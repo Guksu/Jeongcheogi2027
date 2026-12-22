@@ -38,10 +38,10 @@ export function ConfirmDialog({
       onClose={onCancel}
       className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-surface p-6 text-ink backdrop:bg-black/40"
     >
-      <h2 id={`${id}-title`} className="text-xl font-bold">
+      <h2 id={`${id}-title`} className="text-title-4 font-bold">
         {title}
       </h2>
-      <p id={`${id}-description`} className="mt-2 text-ink-sub">
+      <p id={`${id}-description`} className="mt-2 text-body text-ink-sub">
         {description}
       </p>
       <div className="mt-6 flex flex-wrap gap-2">

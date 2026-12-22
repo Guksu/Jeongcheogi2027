@@ -4,11 +4,11 @@ import type { Flashcard } from '../lib/types'
 export function CardAnswer({ card }: { card: Flashcard }) {
   return (
     <>
-      <p className="text-sm text-ink-mute">정답</p>
-      <p className="text-xl font-bold whitespace-pre-wrap">{card.answer}</p>
+      <p className="text-caption font-semibold text-ink-mute">정답</p>
+      <p className="mt-1 text-title-3 font-bold whitespace-pre-wrap">{card.answer}</p>
       {card.keywords.length > 0 && (
-        <p className="mt-1">
-          <span className="text-sm text-ink-mute">키워드</span> {card.keywords.join(' · ')}
+        <p className="mt-2 text-sub text-ink-sub">
+          <span className="font-semibold text-ink-mute">키워드</span> {card.keywords.join(' · ')}
         </p>
       )}
     </>

@@ -18,7 +18,7 @@ export function RichText({ text }: { text: string }) {
     return (
       <code
         key={i}
-        className="rounded-md bg-fill box-decoration-clone px-1.5 py-0.5 font-mono text-[0.9em] wrap-anywhere"
+        className="rounded-sm bg-fill box-decoration-clone px-1 py-0.5 font-mono text-[0.92em] wrap-anywhere"
       >
         {node.text}
       </code>

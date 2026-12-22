@@ -22,12 +22,16 @@ export function OptionGroup<T extends string>({
 
   return (
     <fieldset className="min-w-0">
-      <legend className="font-semibold">{label}</legend>
+      <legend className="text-sub font-semibold text-ink-sub">{label}</legend>
       <div className="mt-2 flex flex-wrap gap-2">
         {options.map((option) => (
           <label
             key={option.value}
-            className="relative flex min-h-11 cursor-pointer items-center rounded-full bg-fill-strong px-4 py-2 text-ink-sub hover:text-ink has-checked:bg-ink has-checked:font-semibold has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+            className={`relative flex min-h-11 cursor-pointer items-center rounded-full border px-4 py-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${
+              option.value === value
+                ? 'border-accent bg-accent-soft font-semibold text-accent'
+                : 'border-line-strong bg-surface text-ink-sub hover:text-ink'
+            }`}
           >
             <input
               type="radio"

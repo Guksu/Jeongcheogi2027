@@ -58,8 +58,8 @@ export function ChoiceList({
           const tone = revealed
             ? choiceTone({ question, number, selected })
             : isMine
-              ? 'border-accent bg-accent-soft inset-ring inset-ring-accent'
-              : 'border-transparent bg-fill hover:bg-fill-strong'
+              ? 'border-accent bg-accent-soft'
+              : 'border-line-strong bg-surface hover:bg-fill'
 
           return (
             <div
@@ -80,14 +80,14 @@ export function ChoiceList({
                   aria-disabled={revealed || undefined}
                   aria-describedby={revealed ? `${id}-${number}` : undefined}
                   onChange={() => onSelect(number)}
-                  className="mt-1.5 size-4 shrink-0 accent-accent outline-none"
+                  className="mt-0.5 size-5 shrink-0 accent-accent outline-none"
                 />
-                <span className={`min-w-0 whitespace-pre-wrap ${isMine ? 'font-semibold' : ''}`}>
+                <span className={`min-w-0 whitespace-pre-wrap ${isMine ? 'font-medium' : ''}`}>
                   {number}. {choice.text}
                 </span>
               </label>
               {revealed && (
-                <div id={`${id}-${number}`} className="pr-4 pb-3 pl-11">
+                <div id={`${id}-${number}`} className="pr-4 pb-3 pl-12">
                   <ChoiceFeedback question={question} number={number} selected={selected} />
                 </div>
               )}
