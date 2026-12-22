@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Button } from '../../components/Button'
 import { ActionStatus } from './ActionStatus'
+import { useLatestNotice } from './latestNotice'
 
 /** 예시 JSON과 복사 버튼. 긴 줄은 이 상자 안에서만 스크롤한다 */
 export function ExampleBlock({ label, text }: { label: string; text: string }) {
   const [copied, setCopied] = useState<boolean | null>(null)
+  const { isLatest, markLatest } = useLatestNotice()
 
   async function copy() {
     try {
@@ -14,6 +16,7 @@ export function ExampleBlock({ label, text }: { label: string; text: string }) {
       // 권한이 없거나 클립보드를 쓸 수 없는 환경
       setCopied(false)
     }
+    markLatest()
   }
 
   return (
@@ -23,7 +26,8 @@ export function ExampleBlock({ label, text }: { label: string; text: string }) {
         <Button onClick={copy}>복사</Button>
       </div>
       <ActionStatus>
-        {copied !== null &&
+        {isLatest &&
+          copied !== null &&
           (copied ? (
             <p>예시를 복사했습니다.</p>
           ) : (

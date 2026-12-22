@@ -13,6 +13,7 @@ import { ActionStatus } from './ActionStatus'
 import { FileButton } from './FileButton'
 import { FormatGuide } from './FormatGuide'
 import { PreviewActions, PreviewSummary } from './ImportPreviewView'
+import { useLatestNotice } from './latestNotice'
 
 /** JSON을 붙여 넣어 검사하고 추가하는 구역 */
 export function AddSection({ onAdded }: { onAdded: () => void }) {
@@ -21,6 +22,7 @@ export function AddSection({ onAdded }: { onAdded: () => void }) {
   const guideId = useId()
   const statusRef = useRef<HTMLDivElement>(null)
 
+  const { isLatest, markLatest } = useLatestNotice()
   const [guideOpen, setGuideOpen] = useState(false)
   const [text, setText] = useState('')
   /** 검사한 글. 글을 고치면 null이 되어 이전 결과로 추가할 수 없다 */
@@ -51,6 +53,7 @@ export function AddSection({ onAdded }: { onAdded: () => void }) {
   }
 
   function check() {
+    markLatest()
     setOutcome(null)
     if (text.trim() === '') {
       setMessage('붙여 넣은 내용이 없습니다. 위 칸에 JSON을 붙여 넣거나 파일을 불러오세요.')
@@ -69,6 +72,7 @@ export function AddSection({ onAdded }: { onAdded: () => void }) {
     })
     // 추가 버튼이 사라지므로 결과 알림으로 포커스를 옮긴다
     flushSync(() => {
+      markLatest()
       changeText('')
       setOutcome(applied.outcome ?? null)
       onAdded()
@@ -115,10 +119,12 @@ export function AddSection({ onAdded }: { onAdded: () => void }) {
           검사하기
         </Button>
         <FileButton
-          onText={(next, fileName) =>
+          onText={(next, fileName) => {
+            markLatest()
             changeText(next, `${fileName} 파일을 불러왔습니다. 검사하기를 누르세요.`)
-          }
+          }}
           onError={(error) => {
+            markLatest()
             setOutcome(null)
             setMessage(<span className="font-semibold text-red-700">{error}</span>)
           }}
@@ -127,13 +133,13 @@ export function AddSection({ onAdded }: { onAdded: () => void }) {
         </FileButton>
       </div>
 
-      <ActionStatus ref={statusRef} saveFailed={outcome !== null && saveFailed}>
-        {outcome ? (
+      <ActionStatus ref={statusRef} saveFailed={isLatest && outcome !== null && saveFailed}>
+        {isLatest && outcome ? (
           <p className="font-semibold">
             새로 추가 {outcome.added.length}개, 바꿈 {outcome.updated.length}개, 건너뜀{' '}
             {outcome.skipped.length}개
           </p>
-        ) : message ? (
+        ) : isLatest && message ? (
           <p>{message}</p>
         ) : (
           preview && <PreviewSummary preview={preview} />

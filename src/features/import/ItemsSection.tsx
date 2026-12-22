@@ -17,6 +17,7 @@ import { ActionStatus } from './ActionStatus'
 import { ItemRow, RemovedRow } from './ItemRow'
 import { ITEM_TYPES, TYPE_LABEL } from './describe'
 import { downloadJson } from './files'
+import { useLatestNotice } from './latestNotice'
 import { captureRemoval, restoreItem, restoreRecords } from './removal'
 import type { Removal } from './removal'
 import { useShowMore } from './useShowMore'
@@ -38,6 +39,7 @@ export function ItemsSection({ removal, onRemovalChange }: ItemsSectionProps) {
   const [type, setType] = useState<'all' | ItemType>('all')
   const [downloaded, setDownloaded] = useState<string | null>(null)
   const [restoredId, setRestoredId] = useState<string | null>(null)
+  const { isLatest, markLatest } = useLatestNotice()
   const undoRef = useRef<HTMLLIElement>(null)
   const restoredRef = useRef<HTMLLIElement>(null)
 
@@ -62,6 +64,7 @@ export function ItemsSection({ removal, onRemovalChange }: ItemsSectionProps) {
     )
     flushSync(() => {
       setDownloaded(null)
+      markLatest()
       onRemovalChange(captured)
       updateImportedItems((current) => removeImportedItems(current, [id]))
       updateProgress((current) => pruneProgress(current, remaining))
@@ -71,6 +74,8 @@ export function ItemsSection({ removal, onRemovalChange }: ItemsSectionProps) {
 
   function undo(target: Removal) {
     flushSync(() => {
+      setDownloaded(null)
+      markLatest()
       onRemovalChange(null)
       setRestoredId(target.item.id)
       updateImportedItems((current) => restoreItem(current, target))
@@ -83,6 +88,7 @@ export function ItemsSection({ removal, onRemovalChange }: ItemsSectionProps) {
     const fileName = exportFileName('items', new Date())
     downloadJson(fileName, serializeItems(importedItems))
     setDownloaded(fileName)
+    markLatest()
   }
 
   return (
@@ -100,7 +106,7 @@ export function ItemsSection({ removal, onRemovalChange }: ItemsSectionProps) {
             추가한 문제 내려받기
           </Button>
           <ActionStatus>
-            {downloaded && <p>{downloaded} 파일로 내려받기를 시작했습니다.</p>}
+            {isLatest && downloaded && <p>{downloaded} 파일로 내려받기를 시작했습니다.</p>}
           </ActionStatus>
           <div className="mt-6">
             <OptionGroup

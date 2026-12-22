@@ -17,6 +17,7 @@ import { ErrorList } from './ErrorList'
 import { FileButton } from './FileButton'
 import { describeProgress, failedItemCount } from './describe'
 import { downloadJson } from './files'
+import { useLatestNotice } from './latestNotice'
 
 type ReadyBackup = Extract<BackupParseResult, { ok: true }>
 
@@ -42,11 +43,19 @@ export function BackupSection({ onRestored }: { onRestored: () => void }) {
   const { progress, saveFailed: progressFailed, updateProgress } = useProgress()
   const statusRef = useRef<HTMLDivElement>(null)
 
-  const [notice, setNotice] = useState<Notice | null>(null)
+  const { isLatest, markLatest } = useLatestNotice()
+  const [lastNotice, setLastNotice] = useState<Notice | null>(null)
+  const notice = isLatest ? lastNotice : null
   /** 파일을 읽었지만 아직 복원하지 않은 백업 */
   const [ready, setReady] = useState<ReadyBackup | null>(null)
   const [confirming, setConfirming] = useState(false)
   const dropped = ready ? failedItemCount(ready.droppedItems) : 0
+
+  /** 다른 구역의 지난 알림을 지우고 이 구역의 결과를 알린다 */
+  function setNotice(next: Notice | null) {
+    setLastNotice(next)
+    markLatest()
+  }
 
   function download() {
     const now = new Date()

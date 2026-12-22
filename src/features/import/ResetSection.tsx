@@ -9,6 +9,7 @@ import { combineItems } from '../../lib/questionBank'
 import { EMPTY_PROGRESS } from '../../lib/storage'
 import { ActionStatus } from './ActionStatus'
 import { describeProgress, isProgressEmpty } from './describe'
+import { useLatestNotice } from './latestNotice'
 
 type Target = 'progress' | 'items'
 
@@ -22,12 +23,14 @@ export function ResetSection({ onReset }: { onReset: () => void }) {
   const statusRef = useRef<HTMLDivElement>(null)
   const [target, setTarget] = useState<Target | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  const { isLatest, markLatest } = useLatestNotice()
 
   // 지우고 나면 누른 버튼이 꺼지므로 결과 알림으로 포커스를 옮긴다
   function finish(done: string) {
     flushSync(() => {
       setTarget(null)
       setMessage(done)
+      markLatest()
       onReset()
     })
     statusRef.current?.focus()
@@ -68,7 +71,7 @@ export function ResetSection({ onReset }: { onReset: () => void }) {
         </Button>
       </div>
       <ActionStatus ref={statusRef} saveFailed={itemsFailed || progressFailed}>
-        {message && <p className="font-semibold">{message}</p>}
+        {isLatest && message && <p className="font-semibold">{message}</p>}
       </ActionStatus>
 
       {target === 'progress' && (
