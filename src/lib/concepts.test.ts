@@ -758,6 +758,11 @@ describe('기본 개념 데이터', () => {
     expect(ids(few)).toEqual([])
   })
 
+  it('개념마다 실기 단답 카드가 2개 이상 이어져 있다', () => {
+    const few = builtinConcepts.filter((c) => relatedItems(c, builtinItems).cards.length < 2)
+    expect(ids(few)).toEqual([])
+  })
+
   it('과목마다 주요항목 모두에 개념이 하나 이상 있다', () => {
     for (const subject of examConfig.written.subjects) {
       const [group] = groupConcepts(builtinConcepts, examConfig, [], subject.id)
