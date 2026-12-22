@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Button } from '../../components/Button'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { SectionHeader } from '../../components/SectionHeader'
 import { Surface } from '../../components/Surface'
 import { useProgress } from '../../hooks/useProgress'
 import { useStudyItems } from '../../hooks/useStudyItems'
@@ -14,7 +15,7 @@ import { useLatestNotice } from './latestNotice'
 
 type Target = 'progress' | 'items'
 
-const DANGER = 'bg-bad-soft! text-bad! underline-offset-4 enabled:hover:underline'
+const DANGER = 'border-transparent! bg-bad-soft! text-bad! underline-offset-4 enabled:hover:underline'
 const BACKUP_FIRST = '되돌릴 수 없으니 필요하면 먼저 백업 파일을 내려받으세요.'
 
 /** 학습 기록이나 추가한 문제를 모두 지우는 구역 */
@@ -50,13 +51,12 @@ export function ResetSection({ onReset }: { onReset: () => void }) {
 
   return (
     <Surface as="section" className="mt-4">
-      <h2 className="text-xl font-bold">초기화</h2>
-      <p className="mt-1 text-ink-sub">
-        앱에 들어 있는 기본 문제는 지워지지 않습니다. 지우기 전에 한 번 더 묻습니다.
-        지운 내용은 되돌릴 수 없습니다.
-      </p>
+      <SectionHeader
+        title="초기화"
+        caption="앱에 들어 있는 기본 문제는 지워지지 않습니다. 지우기 전에 한 번 더 묻습니다. 지운 내용은 되돌릴 수 없습니다."
+      />
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 lg:flex-col">
         <Button
           disabled={isProgressEmpty(progress)}
           onClick={() => setTarget('progress')}

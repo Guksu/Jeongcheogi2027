@@ -39,8 +39,9 @@ export function CardPlayScreen({
   }, [card.id])
 
   return (
-    // 앱 머리가 보이는 넓은 화면에서는 짧은 카드도 맨 위로 맞출 수 있게 높이를 채운다
-    <section ref={rootRef} className="scroll-mt-4 sm:min-h-dvh">
+    // 앱 머리가 보이는 넓은 화면에서는 짧은 카드도 머리줄 바로 아래로 맞출 수 있게 높이를 채운다.
+    // scroll-mt는 본문 위 여백(App의 main)과 같아야 카드를 넘길 때 화면이 튀지 않는다
+    <section ref={rootRef} className="mx-auto max-w-3xl scroll-mt-4 sm:min-h-[calc(100dvh-var(--app-header)-5rem)] sm:scroll-mt-8 lg:min-h-[calc(100dvh-var(--app-header)-5.5rem)] lg:max-w-2xl lg:scroll-mt-10">
       <div className="flex items-center justify-between gap-4">
         <h2 ref={headingRef} tabIndex={-1} className="font-semibold outline-none">
           플래시카드{' '}

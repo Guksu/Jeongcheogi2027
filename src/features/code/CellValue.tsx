@@ -22,7 +22,7 @@ export function CellValue({ cell }: CellValueProps) {
   return (
     <>
       <strong className="font-bold">{text}</strong>{' '}
-      <span className="font-sans text-sm text-ink-sub">{CHANGE_MARK[cell.change]}</span>
+      <span className="font-sans text-caption text-ink-sub">{CHANGE_MARK[cell.change]}</span>
     </>
   )
 }

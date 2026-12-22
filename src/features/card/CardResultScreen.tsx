@@ -1,6 +1,8 @@
 import { Button } from '../../components/Button'
 import { CardAnswer } from '../../components/CardAnswer'
 import { ItemMeta } from '../../components/ItemMeta'
+import { PageHeader } from '../../components/PageHeader'
+import { SectionHeader } from '../../components/SectionHeader'
 import { Surface } from '../../components/Surface'
 import { useFocusOnMount } from '../../hooks/useFocusOnMount'
 import { summarizeCardSession } from '../../lib/cardReview'
@@ -27,22 +29,23 @@ export function CardResultScreen({
   const hasConfused = confusedCards.length > 0
 
   return (
-    <section>
-      <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none">
-        복습 결과
-      </h2>
-      <p className="mt-1 text-ink-sub">카드 {total}장을 모두 봤습니다.</p>
+    <section className="mx-auto max-w-2xl">
+      <PageHeader
+        titleRef={headingRef}
+        title="복습 결과"
+        subtitle={`카드 ${total}장을 모두 봤습니다.`}
+      />
 
       {/* 버튼을 아래에 고정하지 않는다. 마지막 카드에서 '알겠음'을 연달아 눌러도 같은 자리의 버튼이 눌리지 않게 한다 */}
-      <Surface className="mt-4">
+      <Surface>
         <dl className="grid grid-cols-2 gap-4">
           <div>
-            <dt className="font-semibold text-good">알겠음</dt>
-            <dd className="text-4xl leading-tight font-bold tabular-nums">{known}장</dd>
+            <dt className="text-sub font-semibold text-good">알겠음</dt>
+            <dd className="mt-1 text-display font-bold tabular-nums">{known}장</dd>
           </div>
           <div>
-            <dt className="font-semibold text-bad">헷갈림</dt>
-            <dd className="text-4xl leading-tight font-bold tabular-nums">{confused}장</dd>
+            <dt className="text-sub font-semibold text-bad">헷갈림</dt>
+            <dd className="mt-1 text-display font-bold tabular-nums">{confused}장</dd>
           </div>
         </dl>
         {!hasConfused && <p className="mt-4">이번에 본 카드는 모두 알고 있습니다.</p>}
@@ -64,17 +67,17 @@ export function CardResultScreen({
 
       {hasConfused && (
         <Surface className="mt-4">
-          <h3 className="text-lg font-bold">헷갈린 카드 {confused}장</h3>
+          <SectionHeader title={`헷갈린 카드 ${confused}장`} />
           <ol className="divide-y divide-line">
             {confusedCards.map((card) => (
-              <li key={card.id} className="py-6 last:pb-0">
+              <li key={card.id} className="py-6 first:pt-0 last:pb-0">
                 <ItemMeta item={card} />
-                <h4 className="mt-2 text-lg font-semibold whitespace-pre-wrap">{card.question}</h4>
+                <h4 className="mt-2 text-title-4 font-semibold whitespace-pre-wrap">{card.question}</h4>
                 <div className="mt-4">
                   <CardAnswer card={card} />
                 </div>
-                <p className="mt-4 text-sm text-ink-mute">쉬운 비유</p>
-                <p className="whitespace-pre-wrap">{card.analogy}</p>
+                <p className="mt-4 text-caption font-semibold text-ink-mute">쉬운 비유</p>
+                <p className="mt-1 whitespace-pre-wrap">{card.analogy}</p>
               </li>
             ))}
           </ol>

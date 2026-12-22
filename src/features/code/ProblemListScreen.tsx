@@ -1,4 +1,5 @@
 import { OptionGroup } from '../../components/OptionGroup'
+import { PageHeader } from '../../components/PageHeader'
 import { Surface } from '../../components/Surface'
 import { useFocusOnMount } from '../../hooks/useFocusOnMount'
 import type { CodeFilter } from '../../lib/codeTrace'
@@ -24,9 +25,7 @@ function describe(problem: CodeProblem): string {
     problem.sourceType === 'past'
       ? `기출 ${formatExamYear(problem.examYear)}`.trim()
       : '예상 문제'
-  return [problem.language, source, problem.deletedIn2027 && '2027 개편 제외']
-    .filter(Boolean)
-    .join(' · ')
+  return [source, problem.deletedIn2027 && '2027 개편 제외'].filter(Boolean).join(' · ')
 }
 
 interface ProblemListScreenProps {
@@ -52,69 +51,66 @@ export function ProblemListScreen({
   const headingRef = useFocusOnMount<HTMLHeadingElement>(focusOnMount)
 
   return (
-    <section>
-      <Surface>
-        <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none">
-          코드 트레이서
-        </h2>
-        <p className="mt-1 text-ink-sub">
-          코드를 한 줄씩 따라가며 변수 값이 어떻게 바뀌는지 봅니다.
-        </p>
+    <section className="mx-auto max-w-3xl">
+      <PageHeader
+        title="코드 트레이서"
+        subtitle="코드를 한 줄씩 따라가며 변수 값이 어떻게 바뀌는지 봅니다."
+        titleRef={headingRef}
+      />
 
-        <div className="mt-6 grid gap-6">
-          <OptionGroup
-            label="출처"
-            options={SOURCE_OPTIONS}
-            value={filter.sourceType}
-            onChange={(sourceType) => onFilterChange({ ...filter, sourceType })}
-          />
-          <OptionGroup
-            label="언어"
-            options={LANGUAGE_OPTIONS}
-            value={filter.language}
-            onChange={(language) => onFilterChange({ ...filter, language })}
-          />
-        </div>
+      <Surface className="grid gap-6">
+        <OptionGroup
+          label="출처"
+          options={SOURCE_OPTIONS}
+          value={filter.sourceType}
+          onChange={(sourceType) => onFilterChange({ ...filter, sourceType })}
+        />
+        <OptionGroup
+          label="언어"
+          options={LANGUAGE_OPTIONS}
+          value={filter.language}
+          onChange={(language) => onFilterChange({ ...filter, language })}
+        />
       </Surface>
 
-      <Surface className="mt-4">
-        <div role="status">
-          <p className="text-xl font-bold">{shown.length}문제</p>
-          {shown.length === 0 && (
-            <p className="mt-1 text-ink-sub">{emptyReason(problems, filter)}</p>
-          )}
-        </div>
-        {shown.length > 0 && (
-          <ul className="-mx-3 mt-2 divide-y divide-line">
-            {shown.map((problem) => (
-              <li key={problem.id}>
-                <button
-                  type="button"
-                  onClick={() => onOpen(problem.id)}
-                  className="flex w-full items-center justify-between gap-4 rounded-xl px-3 py-4 text-left hover:bg-fill"
-                >
-                  <span className="min-w-0">
-                    <span className="block font-semibold">{problem.topic}</span>
-                    <span className="block text-sm text-ink-mute">{describe(problem)}</span>
-                  </span>
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    className="size-5 shrink-0 text-ink-mute"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="m9 6 6 6-6 6" />
-                  </svg>
-                </button>
-              </li>
-            ))}
-          </ul>
+      <div role="status" className="mt-8 lg:mt-10">
+        <p className="text-title-4 font-bold tabular-nums">{shown.length}문제</p>
+        {shown.length === 0 && (
+          <p className="mt-1 text-sub text-ink-sub">{emptyReason(problems, filter)}</p>
         )}
-      </Surface>
+      </div>
+      {shown.length > 0 && (
+        // 좁은 화면에서는 한 면에 줄로 잇고, 넓은 화면에서는 줄마다 흰 면으로 떼어 두 칸에 놓는다
+        <ul className="mt-4 rounded-2xl bg-surface p-2 max-lg:divide-y max-lg:divide-line lg:grid lg:grid-cols-2 lg:gap-3 lg:rounded-none lg:bg-transparent lg:p-0">
+          {shown.map((problem) => (
+            <li key={problem.id}>
+              <button
+                type="button"
+                onClick={() => onOpen(problem.id)}
+                className="flex h-full w-full items-center justify-between gap-4 rounded-xl px-3 py-4 text-left hover:bg-fill lg:rounded-2xl lg:bg-surface lg:p-5 lg:hover:bg-accent-soft"
+              >
+                <span className="min-w-0">
+                  <span className="block text-caption text-ink-mute">{problem.language}</span>
+                  <span className="mt-0.5 block font-semibold">{problem.topic}</span>
+                  <span className="mt-0.5 block text-sub text-ink-sub">{describe(problem)}</span>
+                </span>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="size-5 shrink-0 text-ink-mute"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }

@@ -9,7 +9,7 @@ import { CardActions } from './CardActions'
 import { RevealPanel } from './RevealPanel'
 
 /** 폭 320px에서도 글자가 한 줄에 들어가게 여백과 글자를 줄인다 */
-const NARROW = 'max-sm:px-2 max-[360px]:text-sm'
+const NARROW = 'max-sm:px-2 max-[360px]:text-sub'
 
 interface CardViewProps {
   card: Flashcard
@@ -33,7 +33,7 @@ export function CardView({ card, isFirst, focusOnMount, onJudge, onBack }: CardV
         <ItemMeta item={card} />
         <h3
           id={`${id}-question`}
-          className="mt-3 text-xl font-bold whitespace-pre-wrap sm:text-2xl"
+          className="mt-2 text-title-3 font-bold whitespace-pre-wrap lg:text-title-2"
         >
           {card.question}
         </h3>
@@ -67,14 +67,14 @@ export function CardView({ card, isFirst, focusOnMount, onJudge, onBack }: CardV
         <div aria-live="polite">
           {hintOpen && (
             <RevealPanel id={`${id}-hint`}>
-              <p className="text-sm text-ink-mute">초성 힌트</p>
-              <p className="whitespace-pre-wrap">{card.chosungHint}</p>
+              <p className="text-caption font-semibold text-ink-mute">초성 힌트</p>
+              <p className="mt-1 whitespace-pre-wrap">{card.chosungHint}</p>
             </RevealPanel>
           )}
           {analogyOpen && (
             <RevealPanel id={`${id}-analogy`}>
-              <p className="text-sm text-ink-mute">쉬운 비유</p>
-              <p className="whitespace-pre-wrap">{card.analogy}</p>
+              <p className="text-caption font-semibold text-ink-mute">쉬운 비유</p>
+              <p className="mt-1 whitespace-pre-wrap">{card.analogy}</p>
             </RevealPanel>
           )}
         </div>

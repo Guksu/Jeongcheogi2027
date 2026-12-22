@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { SectionHeader } from '../../components/SectionHeader'
 import { Surface } from '../../components/Surface'
 import { examConfig } from '../../lib/examConfig'
 import type { ScoreReport, SubjectScore, SubjectStatus } from '../../lib/scoring'
@@ -33,9 +34,9 @@ interface ScoreSummaryProps {
 export function ScoreSummary({ report, children }: ScoreSummaryProps) {
   return (
     <>
-      <Surface className="mt-4">
-        <p className="text-5xl leading-tight font-bold tabular-nums">{report.percent}%</p>
-        <p className="mt-1">
+      <Surface>
+        <p className="text-[2.5rem] leading-[3rem] font-bold tabular-nums">{report.percent}%</p>
+        <p className="mt-2">
           {report.total}문제 가운데 {report.correct}문제를 맞혔습니다.
         </p>
 
@@ -49,7 +50,7 @@ export function ScoreSummary({ report, children }: ScoreSummaryProps) {
           </li>
         </ul>
         {report.total < FULL_QUESTION_COUNT && (
-          <p className="mt-2 text-sm text-ink-sub">
+          <p className="mt-2 text-sub text-ink-sub">
             실제 시험은 {FULL_QUESTION_COUNT}문제입니다. 문제 수가 달라 실제 합격 여부와는 다를 수
             있습니다.
           </p>
@@ -58,9 +59,9 @@ export function ScoreSummary({ report, children }: ScoreSummaryProps) {
       </Surface>
 
       <Surface className="mt-4">
-        <h3 className="text-lg font-bold">과목별 결과</h3>
-        <table className="mt-2 w-full text-left text-sm max-[360px]:text-xs">
-          <thead className="text-ink-sub">
+        <SectionHeader title="과목별 결과" />
+        <table className="w-full text-left text-sub max-[360px]:text-caption">
+          <thead className="text-caption text-ink-sub">
             <tr className="border-b border-line-strong">
               <th scope="col" className="py-2 pr-1 font-medium sm:pr-2">
                 과목
@@ -101,7 +102,7 @@ export function ScoreSummary({ report, children }: ScoreSummaryProps) {
             ))}
           </tbody>
         </table>
-        <div className="mt-2 text-sm text-ink-sub">
+        <div className="mt-3 text-sub text-ink-sub">
           <p>과락은 과목 정답률이 {subjectFailBelowPercent}%보다 낮은 경우입니다.</p>
           {report.subjects.some((s) => s.status === 'insufficient') && (
             <p>문제가 {minQuestionsForVerdict}개보다 적은 과목은 과락 판정을 보류합니다.</p>

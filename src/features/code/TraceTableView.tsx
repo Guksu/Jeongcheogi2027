@@ -22,9 +22,9 @@ export function TraceTableView({ table }: { table: TraceTable }) {
 
   return (
     <Surface as="section" className="mt-4">
-      <h3 className="text-xl font-bold">변수 표</h3>
+      <h3 className="text-title-4 font-bold">변수 표</h3>
       {rows.length === 0 ? (
-        <p className="mt-1 text-ink-sub">
+        <p className="mt-1 text-sub text-ink-sub">
           '다음 줄'을 누를 때마다 그 줄을 실행한 뒤의 변수 값이 한 줄씩 쌓입니다.
         </p>
       ) : (
@@ -34,17 +34,17 @@ export function TraceTableView({ table }: { table: TraceTable }) {
             role="region"
             aria-label="변수 표"
             tabIndex={0}
-            className="relative isolate mt-2 max-h-[45dvh] min-h-40 overflow-auto"
+            className="relative isolate mt-3 max-h-[45dvh] min-h-40 overflow-auto"
           >
             {/* 머리칸을 붙여 두려면 테두리를 겹치지 않아야 한다 (border-separate) */}
-            <table className="min-w-full border-separate border-spacing-0 text-left text-sm">
+            <table className="min-w-full border-separate border-spacing-0 text-left text-sub">
               <caption className="sr-only">단계마다 그 줄을 실행한 뒤의 변수 값</caption>
-              <thead className="text-ink-sub">
-                <tr className="*:sticky *:top-0 *:border-b *:border-line-strong *:bg-surface *:py-2 *:font-medium *:whitespace-nowrap">
-                  <th scope="col" className="left-0 z-20 px-3">
+              <thead className="text-caption text-ink-mute">
+                <tr className="*:sticky *:top-0 *:border-b *:border-line-strong *:bg-surface *:py-2 *:font-semibold *:whitespace-nowrap">
+                  <th scope="col" className="left-0 z-20 px-3 text-right">
                     단계
                   </th>
-                  <th scope="col" className="z-10 px-3">
+                  <th scope="col" className="z-10 px-3 text-right">
                     줄 번호
                   </th>
                   {columns.map((name) => (
@@ -67,13 +67,13 @@ export function TraceTableView({ table }: { table: TraceTable }) {
                     >
                       <th
                         scope="row"
-                        className={`sticky left-0 bg-inherit ${
+                        className={`sticky left-0 bg-inherit text-right font-mono ${
                           isCurrent ? 'font-bold text-accent' : 'font-medium'
                         }`}
                       >
                         {row.stepIndex + 1}
                       </th>
-                      <td>{row.line}</td>
+                      <td className="text-right font-mono">{row.line}</td>
                       {row.cells.map((cell, c) => (
                         <td
                           key={columns[c]}
@@ -92,7 +92,7 @@ export function TraceTableView({ table }: { table: TraceTable }) {
             </table>
           </div>
           {columns.length === 0 && (
-            <p className="mt-2 text-sm text-ink-sub">아직 만들어진 변수가 없습니다.</p>
+            <p className="mt-3 text-sub text-ink-sub">아직 만들어진 변수가 없습니다.</p>
           )}
         </>
       )}

@@ -30,13 +30,13 @@ export function OutputQuiz({ problem, revealed, onReveal, finished, headingRef }
 
   return (
     <Surface as="section" className="mt-4">
-      <h3 ref={headingRef} tabIndex={-1} className="scroll-mt-8 text-xl font-bold outline-none">
+      <h3 ref={headingRef} tabIndex={-1} className="scroll-mt-8 text-title-4 font-bold outline-none">
         출력 결과 맞히기
       </h3>
       <label htmlFor={`${id}-answer`} className="mt-1 block">
         코드를 따라가기 전에 출력 결과를 먼저 적어 보세요.
       </label>
-      <p id={`${id}-hint`} className="mt-1 text-sm text-ink-mute">
+      <p id={`${id}-hint`} className="mt-1 text-sub text-ink-sub">
         줄바꿈과 빈칸, 대소문자까지 화면에 나오는 그대로 적습니다.
       </p>
       <textarea
@@ -52,18 +52,18 @@ export function OutputQuiz({ problem, revealed, onReveal, finished, headingRef }
         autoCapitalize="off"
         autoCorrect="off"
         autoComplete="off"
-        className="mt-3 block w-full scroll-mb-[calc(var(--bar)+1rem)] rounded-xl border border-line bg-fill px-4 py-3 font-mono text-base hover:border-line-strong"
+        className="mt-4 block w-full scroll-mb-[calc(var(--bar)+1rem)] rounded-xl border border-line-strong bg-surface px-4 py-3 font-mono text-[1rem] leading-6 hover:border-ink-mute focus:border-accent"
       />
 
       <div role="status">
         {verdict === 'correct' && (
-          <p className="mt-3 text-lg font-bold text-good">정답입니다.</p>
+          <p className="mt-3 text-title-4 font-bold text-good">정답입니다.</p>
         )}
         {verdict === 'wrong' && (
           <>
-            <p className="mt-3 text-lg font-bold text-bad">오답입니다.</p>
+            <p className="mt-3 text-title-4 font-bold text-bad">오답입니다.</p>
             {!revealed && (
-              <p>코드를 한 줄씩 따라가며 어디서 값이 달라졌는지 찾아보고 다시 적어 보세요.</p>
+              <p className="mt-1">코드를 한 줄씩 따라가며 어디서 값이 달라졌는지 찾아보고 다시 적어 보세요.</p>
             )}
           </>
         )}
@@ -103,12 +103,12 @@ function RevealedAnswer({ problem }: { problem: CodeProblem }) {
         role="region"
         aria-label="정답 출력"
         tabIndex={0}
-        className="mt-2 scroll-mb-[calc(var(--bar)+1rem)] overflow-x-auto rounded-xl bg-good-soft px-4 py-3 font-mono text-base"
+        className="mt-2 scroll-mb-[calc(var(--bar)+1rem)] overflow-x-auto rounded-xl bg-good-soft px-4 py-3 font-mono text-body"
       >
         {problem.expectedOutput}
       </pre>
       <h4 className="mt-6 font-semibold">해설</h4>
-      <p className="mt-1 whitespace-pre-wrap">{problem.explanation}</p>
+      <p className="mt-2 max-w-[44rem] text-read whitespace-pre-wrap">{problem.explanation}</p>
     </div>
   )
 }

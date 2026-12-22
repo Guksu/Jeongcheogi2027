@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Button } from '../../components/Button'
 import { OptionGroup } from '../../components/OptionGroup'
+import { SectionHeader } from '../../components/SectionHeader'
 import { Surface } from '../../components/Surface'
 import { useProgress } from '../../hooks/useProgress'
 import { useStudyItems } from '../../hooks/useStudyItems'
@@ -94,16 +95,18 @@ export function ItemsSection({ removal, onRemovalChange }: ItemsSectionProps) {
 
   return (
     <Surface as="section" className="mt-4">
-      <h2 className="text-xl font-bold">추가한 문제</h2>
-      {importedItems.length === 0 && (
-        <p className="mt-1 text-ink-sub">
-          추가한 문제가 없습니다. 위에서 문제를 추가하면 여기에 나옵니다.
-        </p>
-      )}
+      <SectionHeader
+        title="추가한 문제"
+        caption={
+          importedItems.length === 0 &&
+          '추가한 문제가 없습니다. 위에서 문제를 추가하면 여기에 나옵니다.'
+        }
+        className={rows.length === 0 && importedItems.length === 0 ? 'mb-0!' : ''}
+      />
 
       {importedItems.length > 0 && (
         <>
-          <Button onClick={download} className="mt-4">
+          <Button onClick={download}>
             추가한 문제 내려받기
           </Button>
           <ActionStatus>
@@ -120,7 +123,7 @@ export function ItemsSection({ removal, onRemovalChange }: ItemsSectionProps) {
               }}
             />
           </div>
-          {rows.length === 0 && <p className="mt-4 text-ink-sub">이 종류의 문제가 없습니다.</p>}
+          {rows.length === 0 && <p className="mt-4 text-sub text-ink-sub">이 종류의 문제가 없습니다.</p>}
         </>
       )}
 

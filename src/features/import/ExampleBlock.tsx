@@ -22,7 +22,7 @@ export function ExampleBlock({ label, text }: { label: string; text: string }) {
   return (
     <div className="mt-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="font-semibold">{label}</h4>
+        <h5 className="font-semibold">{label}</h5>
         <Button onClick={copy}>복사</Button>
       </div>
       <ActionStatus>
@@ -40,7 +40,7 @@ export function ExampleBlock({ label, text }: { label: string; text: string }) {
         role="region"
         aria-label={label}
         tabIndex={0}
-        className="mt-3 max-h-96 overflow-auto rounded-xl bg-fill p-4 font-mono text-sm wrap-normal"
+        className="mt-3 max-h-96 overflow-auto rounded-xl bg-fill p-4 font-mono text-sub wrap-normal"
       >
         <code>{text}</code>
       </pre>

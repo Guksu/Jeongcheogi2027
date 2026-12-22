@@ -56,7 +56,7 @@ export function WrittenTab() {
   return (
     <>
       {saveFailed && (
-        <p role="alert" className="mb-4 rounded-2xl bg-bad-soft p-4 font-semibold text-bad">
+        <p role="alert" className="mx-auto mb-4 max-w-3xl rounded-2xl bg-bad-soft p-4 font-semibold text-bad lg:max-w-none">
           학습 기록을 저장하지 못했습니다. 이 창을 닫으면 기록이 사라집니다. 브라우저의 저장 공간이나
           사생활 보호 모드를 확인하세요.
         </p>

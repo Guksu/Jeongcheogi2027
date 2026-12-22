@@ -58,8 +58,8 @@ function FieldList({ fields }: { fields: Field[] }) {
     <dl className="mt-3 grid gap-3">
       {fields.map(([name, description]) => (
         <div key={name} className="sm:grid sm:grid-cols-[10rem_1fr] sm:gap-4">
-          <dt className="font-mono font-semibold">{name}</dt>
-          <dd className="text-ink-sub">{description}</dd>
+          <dt className="font-mono text-sub font-semibold">{name}</dt>
+          <dd className="max-w-[44rem] text-sub text-ink-sub">{description}</dd>
         </div>
       ))}
     </dl>
@@ -73,25 +73,25 @@ export function FormatGuide({ id }: { id: string }) {
 
   return (
     <div id={id} className="mt-6 border-t border-line pt-6">
-      <p>
+      <p className="max-w-[44rem]">
         문제 하나를 {'{ }'} 안에 적고, 문제가 하나뿐이어도 전체를 {'[ ]'}로 감쌉니다. 다른 도구로
         문제를 옮길 때는 아래 예시를 함께 보여 주면 형식을 맞추기 쉽습니다.
       </p>
 
-      <h3 className="mt-8 text-lg font-bold">실제 기출을 넣을 때</h3>
-      <p className="mt-2">
+      <h4 className="mt-8 font-bold">실제 기출을 넣을 때</h4>
+      <p className="mt-2 max-w-[44rem]">
         <code className={INLINE_CODE}>sourceType</code>을 <code className={INLINE_CODE}>"past"</code>로
         바꾸고 <code className={INLINE_CODE}>examYear</code>에 회차를 적어야 합니다. 2024년 1회라면{' '}
         <code className={INLINE_CODE}>{'{ "year": 2024, "round": 1 }'}</code>입니다.
       </p>
 
-      <h3 className="mt-8 text-lg font-bold">모든 문제에 적는 필드</h3>
+      <h4 className="mt-8 font-bold">모든 문제에 적는 필드</h4>
       <FieldList fields={COMMON_FIELDS} />
 
-      <h3 className="mt-8 text-lg font-bold">subject에 쓸 수 있는 과목 id</h3>
+      <h4 className="mt-8 font-bold">subject에 쓸 수 있는 과목 id</h4>
       <FieldList fields={examConfig.written.subjects.map((s): Field => [s.id, s.name])} />
 
-      <h3 className="mt-8 text-lg font-bold">종류별 필드와 예시</h3>
+      <h4 className="mt-8 font-bold">종류별 필드와 예시</h4>
       <div className="mt-3">
         <OptionGroup label="종류" options={TYPE_OPTIONS} value={type} onChange={setType} />
       </div>

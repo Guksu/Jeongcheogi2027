@@ -2,6 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { Button } from '../../components/Button'
+import { SectionHeader } from '../../components/SectionHeader'
 import { Surface } from '../../components/Surface'
 import { useStudyItems } from '../../hooks/useStudyItems'
 import { examConfig } from '../../lib/examConfig'
@@ -81,7 +82,7 @@ export function AddSection({ onAdded }: { onAdded: () => void }) {
     statusRef.current?.focus()
   }
 
-  const result: ReactNode =
+  const notice: ReactNode =
     isLatest && outcome ? (
       <p className="font-semibold">
         새로 추가 {outcome.added.length}개, 바꿈 {outcome.updated.length}개, 건너뜀{' '}
@@ -89,34 +90,31 @@ export function AddSection({ onAdded }: { onAdded: () => void }) {
       </p>
     ) : isLatest && message ? (
       <p>{message}</p>
-    ) : (
-      preview && <PreviewSummary preview={preview} />
-    )
+    ) : null
 
   return (
     <section>
       <Surface>
-        <h2 className="text-2xl font-bold">문제 추가</h2>
-        <p className="mt-1 text-ink-sub">
-          JSON으로 만든 문제를 붙여 넣고 검사한 뒤 추가합니다. 추가한 문제는 다른 탭에 바로 나옵니다.
-        </p>
-
-        <div className="mt-4">
+        <div className="flex items-center justify-between gap-4">
+          <SectionHeader
+            title="JSON 형식"
+            caption="적어야 하는 필드와 예시를 봅니다."
+            className="mb-0! min-w-0"
+          />
           <DisclosureButton
             open={guideOpen}
             controls={guideId}
             onToggle={() => setGuideOpen(!guideOpen)}
+            className="shrink-0"
           >
             형식 보기
           </DisclosureButton>
-          {guideOpen && <FormatGuide id={guideId} />}
         </div>
+        {guideOpen && <FormatGuide id={guideId} />}
       </Surface>
 
       <Surface className="mt-4">
-        <label htmlFor={textId} className="block text-xl font-bold">
-          문제 JSON
-        </label>
+        <SectionHeader title={<label htmlFor={textId}>문제 JSON</label>} />
         <textarea
           id={textId}
           value={text}
@@ -126,7 +124,7 @@ export function AddSection({ onAdded }: { onAdded: () => void }) {
           autoCapitalize="off"
           autoCorrect="off"
           autoComplete="off"
-          className="mt-3 block w-full resize-y rounded-xl border border-line bg-fill px-4 py-3 font-mono text-base hover:border-line-strong"
+          className="block w-full resize-y rounded-xl border border-line-strong bg-surface px-4 py-3 font-mono text-[1rem] leading-6 hover:border-ink-mute focus:border-accent"
         />
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -148,16 +146,13 @@ export function AddSection({ onAdded }: { onAdded: () => void }) {
             파일에서 불러오기
           </FileButton>
         </div>
-      </Surface>
 
-      {/* 스크린 리더가 바뀐 글을 읽도록 알릴 것이 없을 때도 자리는 두고, 흰 면만 보이지 않게 한다 */}
-      <Surface className={result ? 'mt-4' : 'p-0!'}>
         <ActionStatus
           ref={statusRef}
-          className=""
+          className={notice ? 'mt-4' : 'mt-6 border-t border-line pt-6'}
           saveFailed={isLatest && outcome !== null && saveFailed}
         >
-          {result}
+          {notice ?? (preview && <PreviewSummary preview={preview} />)}
         </ActionStatus>
 
         {preview && plan && (

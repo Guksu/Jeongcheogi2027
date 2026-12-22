@@ -11,6 +11,7 @@ interface CodeBlockProps {
 /**
  * 줄 번호가 붙은 코드. 긴 코드와 긴 줄은 이 상자 안에서만 스크롤한다.
  * 문제 머리 바로 아래에 붙어 한 면처럼 보인다. 높이는 문제 머리(--head)와 조작 막대(--bar) 사이에 들어가는 만큼만 쓴다.
+ * 넓은 화면에서는 조작 막대가 옆 칸에 있어(--bar 0) 화면 아래 끝까지 쓴다.
  */
 export function CodeBlock({ code, activeLine, label }: CodeBlockProps) {
   const boxRef = useRef<HTMLDivElement>(null)
@@ -31,7 +32,7 @@ export function CodeBlock({ code, activeLine, label }: CodeBlockProps) {
       role="region"
       aria-label={label}
       tabIndex={0}
-      className="relative isolate max-h-[max(11rem,calc(100dvh-var(--head)-var(--bar)-0.75rem))] overflow-auto rounded-b-2xl border-t border-line bg-surface py-2 font-mono text-sm leading-7 low:max-h-[70dvh]"
+      className="relative isolate max-h-[max(11rem,calc(100dvh-var(--app-header)-var(--head)-var(--bar)-0.75rem))] overflow-auto rounded-b-2xl border-t border-line bg-surface py-2 font-mono text-sub leading-7 low:max-h-[70dvh] lg:max-h-[max(11rem,calc(100dvh-var(--app-header)-var(--head)-3.5rem))]! lg:-outline-offset-2"
     >
       <ol className="w-max min-w-full">
         {code.map((text, i) => {

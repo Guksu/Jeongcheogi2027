@@ -40,7 +40,7 @@ export function TraceScreen({
   // 좁은 화면에서는 탭 줄이 사라지므로 '문제 목록' 버튼이 나가는 길이다
   useImmersive(true)
   const headingRef = useFocusOnMount<HTMLHeadingElement>()
-  const { rootRef, headRef, barRef } = useTraceLayout()
+  const { rootRef, navRef, promptRef, barRef } = useTraceLayout()
   const answerRef = useRef<HTMLHeadingElement>(null)
   const [savedStep, setStep] = useState(BEFORE_START)
   const [revealed, setRevealed] = useState(false)
@@ -55,67 +55,86 @@ export function TraceScreen({
   }
 
   return (
-    // 아래 여백은 고정된 조작 막대에 내용이 가리지 않게 비워 둔 자리다
+    // 아래 여백은 고정된 조작 막대에 내용이 가리지 않게 비워 둔 자리다.
+    // 넓은 화면에서는 막대가 고정되지 않으므로, 훅이 잰 --bar를 0으로 덮어 여백과 스크롤 보정을 함께 없앤다
     <section
       ref={rootRef}
-      className="group/trace min-h-dvh pb-[calc(var(--bar)+1rem)] [--bar:13rem] [--head:10rem] low:pb-0"
+      className="group/trace min-h-[calc(100dvh-var(--app-header))] pb-[calc(var(--bar)+1rem)] [--bar:13rem] [--head:10rem] low:pb-0 lg:min-h-0 lg:scroll-mt-10 lg:pb-0 lg:[--bar:0px]!"
     >
-      <div ref={headRef}>
-        <div className="flex items-center justify-between gap-4">
-          <Button variant="text" className="-ml-2 whitespace-nowrap" onClick={onList}>
-            문제 목록
-          </Button>
-          <p className="text-sm text-ink-mute tabular-nums">
-            {problem.language} · {number} / {total} 문제
-          </p>
-        </div>
-        {/* 아래 코드 상자와 이어 한 면으로 보이게 위쪽 모서리만 둥글린다. 높이는 --head에 함께 잰다 */}
-        <div className="rounded-t-2xl bg-surface px-5 py-4 short:py-3 sm:px-6">
-          <ItemMeta item={problem} />
-          <h2
-            ref={headingRef}
-            tabIndex={-1}
-            className="mt-1 text-lg font-bold whitespace-pre-wrap outline-none sm:text-xl"
-          >
-            {problem.prompt}
-          </h2>
-        </div>
+      {/* 아래 여백까지 높이로 재므로 바깥 여백(margin)을 주지 않는다 */}
+      <div ref={navRef} className="flex items-center justify-between gap-4 lg:pb-2">
+        <Button variant="text" className="-ml-2 whitespace-nowrap" onClick={onList}>
+          문제 목록
+        </Button>
+        <p className="text-caption text-ink-mute tabular-nums">
+          {problem.language} · {number} / {total} 문제
+        </p>
       </div>
 
-      <h3 className="sr-only">{problem.language} 코드</h3>
-      <CodeBlock
-        code={problem.code}
-        activeLine={currentLine(problem, step)}
-        label={`${problem.language} 코드`}
-      />
-      <TraceControls
-        problem={problem}
-        step={step}
-        table={table}
-        onStep={setStep}
-        onGoToAnswer={revealed ? undefined : goToAnswer}
-        barRef={barRef}
-      />
-      <TraceTableView table={table} />
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <div className="lg:sticky lg:top-[calc(var(--app-header)+1.5rem)] lg:max-h-[calc(100dvh-var(--app-header)-3rem)] lg:overflow-y-auto">
+          {/* 아래 코드 상자와 이어 한 면으로 보이게 위쪽 모서리만 둥글린다. 높이는 --head에 함께 잰다 */}
+          <div
+            ref={promptRef}
+            className="rounded-t-2xl bg-surface px-5 py-4 short:py-3 lg:px-7 lg:py-5!"
+          >
+            <ItemMeta item={problem} />
+            <h2
+              ref={headingRef}
+              tabIndex={-1}
+              className="mt-1 text-title-4 font-bold whitespace-pre-wrap outline-none"
+            >
+              {problem.prompt}
+            </h2>
+          </div>
 
-      <OutputQuiz
-        problem={problem}
-        revealed={revealed}
-        onReveal={() => setRevealed(true)}
-        finished={isLastStep(problem, step)}
-        headingRef={answerRef}
-      />
-
-      {total > 1 && (
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button className="scroll-mb-[calc(var(--bar)+1rem)]" disabled={!onPrevious} onClick={onPrevious}>
-            이전 문제
-          </Button>
-          <Button className="scroll-mb-[calc(var(--bar)+1rem)]" disabled={!onNext} onClick={onNext}>
-            다음 문제
-          </Button>
+          <h3 className="sr-only">{problem.language} 코드</h3>
+          <CodeBlock
+            code={problem.code}
+            activeLine={currentLine(problem, step)}
+            label={`${problem.language} 코드`}
+          />
         </div>
-      )}
+
+        <div>
+          <TraceControls
+            problem={problem}
+            step={step}
+            table={table}
+            onStep={setStep}
+            onGoToAnswer={revealed ? undefined : goToAnswer}
+            barRef={barRef}
+          />
+          <TraceTableView table={table} />
+
+          <OutputQuiz
+            problem={problem}
+            revealed={revealed}
+            onReveal={() => setRevealed(true)}
+            finished={isLastStep(problem, step)}
+            headingRef={answerRef}
+          />
+
+          {total > 1 && (
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <Button
+                className="scroll-mb-[calc(var(--bar)+1rem)]"
+                disabled={!onPrevious}
+                onClick={onPrevious}
+              >
+                이전 문제
+              </Button>
+              <Button
+                className="scroll-mb-[calc(var(--bar)+1rem)]"
+                disabled={!onNext}
+                onClick={onNext}
+              >
+                다음 문제
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
     </section>
   )
 }

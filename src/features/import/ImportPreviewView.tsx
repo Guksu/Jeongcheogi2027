@@ -23,11 +23,11 @@ export function PreviewSummary({ preview }: { preview: ImportPreview }) {
 
   return (
     <>
-      <p className="text-xl font-bold">검사를 통과한 문제 {valid.length}개</p>
+      <p className="font-bold">검사를 통과한 문제 {valid.length}개</p>
       {valid.length > 0 && (
         <>
-          <p className="text-ink-sub">{describeTypes(countByType)}</p>
-          <dl className="mt-3 grid max-w-md gap-1">
+          <p className="mt-0.5 text-sub text-ink-sub">{describeTypes(countByType)}</p>
+          <dl className="mt-3 grid max-w-md gap-1 text-sub">
             {rows.map(({ label, count }) => (
               <div key={label} className="flex justify-between gap-4">
                 <dt>{label}</dt>
@@ -95,7 +95,7 @@ export function PreviewActions({ preview, plan, mode, onModeChange, onAdd }: Pre
                 onChange={onModeChange}
               >
                 {mode === 'overwrite' && builtinConflictIds.length > 0 && (
-                  <p className="mt-2 text-ink-sub">
+                  <p className="mt-2 text-sub text-ink-sub">
                     기본 문제와 id가 같은 {builtinConflictIds.length}개는 새 문제가 기본 문제를
                     가립니다. 추가한 문제를 지우면 기본 문제가 다시 보입니다.
                   </p>

@@ -19,12 +19,12 @@ export function ItemRow({ item, rowRef, onRemove }: ItemRowProps) {
   return (
     <li ref={rowRef} tabIndex={-1} className="flex items-start justify-between gap-3 py-4">
       <div className="min-w-0">
-        <p className="line-clamp-2">{itemText(item)}</p>
-        <div className="mt-1">
+        <p id={id} className="text-caption text-ink-mute">
+          {TYPE_LABEL[item.type]} · {item.id}
+        </p>
+        <p className="mt-0.5 line-clamp-2 font-semibold">{itemText(item)}</p>
+        <div className="mt-0.5">
           <ItemMeta item={item} />
-          <p id={id} className="text-sm text-ink-mute">
-            {TYPE_LABEL[item.type]} · {item.id}
-          </p>
         </div>
       </div>
       <Button
@@ -54,7 +54,7 @@ export function RemovedRow({ item, saveFailed, rowRef, onUndo }: RemovedRowProps
     <li ref={rowRef} tabIndex={-1} className="flex items-start justify-between gap-3 py-4">
       <div id={id} className="min-w-0 text-ink-sub">
         <p>문제를 지웠습니다.</p>
-        <p className="text-sm">{item.id}</p>
+        <p className="mt-0.5 text-caption text-ink-mute">{item.id}</p>
         {saveFailed && (
           <p className="font-semibold text-bad">다만 브라우저에 저장하지 못했습니다.</p>
         )}

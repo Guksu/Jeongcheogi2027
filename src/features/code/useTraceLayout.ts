@@ -1,29 +1,34 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 
 /**
- * 문제 머리와 조작 막대의 실제 높이를 재서 --head, --bar로 알린다.
+ * 문제 머리(목록 줄 + 지문)와 조작 막대의 실제 높이를 재서 --head, --bar로 알린다.
  * 코드 상자가 그 둘 사이에 들어가야 지금 줄이 막대 뒤로 숨지 않는다.
  * 문제를 열면 이 화면의 맨 위가 보이도록 페이지도 맞춘다.
  */
 export function useTraceLayout() {
   const rootRef = useRef<HTMLElement>(null)
-  const headRef = useRef<HTMLDivElement>(null)
+  const navRef = useRef<HTMLDivElement>(null)
+  const promptRef = useRef<HTMLDivElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
     const root = rootRef.current
-    const head = headRef.current
+    const nav = navRef.current
+    const prompt = promptRef.current
     const bar = barRef.current
-    if (!root || !head || !bar) return
+    if (!root || !nav || !prompt || !bar) return
 
     function measure() {
       // 숨겨진 동안에는 높이가 0이므로 앞서 잰 값을 그대로 둔다
-      if (head?.offsetHeight) root?.style.setProperty('--head', `${head.offsetHeight}px`)
+      if (nav?.offsetHeight && prompt?.offsetHeight) {
+        root?.style.setProperty('--head', `${nav.offsetHeight + prompt.offsetHeight}px`)
+      }
       if (bar?.offsetHeight) root?.style.setProperty('--bar', `${bar.offsetHeight}px`)
     }
     measure()
     const observer = new ResizeObserver(measure)
-    observer.observe(head)
+    observer.observe(nav)
+    observer.observe(prompt)
     observer.observe(bar)
     return () => observer.disconnect()
   }, [])
@@ -37,5 +42,5 @@ export function useTraceLayout() {
     return () => cancelAnimationFrame(frame)
   }, [])
 
-  return { rootRef, headRef, barRef }
+  return { rootRef, navRef, promptRef, barRef }
 }

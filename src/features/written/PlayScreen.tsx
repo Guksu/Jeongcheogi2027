@@ -4,6 +4,7 @@ import { BookmarkButton } from '../../components/BookmarkButton'
 import { BottomBar } from '../../components/BottomBar'
 import { Button } from '../../components/Button'
 import { ChoiceList } from '../../components/ChoiceList'
+import { Columns } from '../../components/Columns'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ItemMeta } from '../../components/ItemMeta'
 import { QuestionCode } from '../../components/QuestionCode'
@@ -13,7 +14,7 @@ import { useNow } from '../../hooks/useNow'
 import { isRevealed, isTimeUp, unansweredCount } from '../../lib/quizSession'
 import type { QuizSession } from '../../lib/quizSession'
 import { PlayHeader } from './PlayHeader'
-import { QuestionNav } from './QuestionNav'
+import { PlayPanel } from './PlayPanel'
 
 interface PlayScreenProps {
   session: QuizSession
@@ -74,51 +75,85 @@ export function PlayScreen({
     else onQuit()
   }
 
+  const finishButton = (
+    <Button variant={isLast ? 'primary' : 'secondary'} className="w-full" onClick={requestFinish}>
+      {isMock ? '제출하기' : '끝내고 결과 보기'}
+    </Button>
+  )
+
+  // 마지막 문제에서도 '다음' 자리에 제출 버튼을 두지 않는다. 연달아 누르다 제출되지 않게 한다
+  const moveButtons = (
+    <>
+      <Button
+        className="lg:min-w-40"
+        disabled={currentIndex === 0}
+        onClick={() => onGoTo(currentIndex - 1)}
+      >
+        이전
+      </Button>
+      <Button
+        variant={isLast ? 'secondary' : 'primary'}
+        className="lg:min-w-40"
+        disabled={isLast}
+        onClick={() => onGoTo(currentIndex + 1)}
+      >
+        다음
+      </Button>
+    </>
+  )
+
   return (
-    <section>
+    <section className="mx-auto max-w-3xl lg:max-w-none">
       <PlayHeader session={session} now={now} onQuit={requestQuit} />
 
-      <Surface>
-        <div className="flex items-start justify-between gap-4">
-          <ItemMeta item={question} />
-          <BookmarkButton
-            pressed={bookmarks.includes(question.id)}
-            onToggle={() => onToggleBookmark(question.id)}
-          />
-        </div>
-
-        <h3
-          ref={questionRef}
-          tabIndex={-1}
-          className="mt-3 scroll-mt-48 text-lg font-semibold whitespace-pre-wrap outline-none"
-        >
-          {question.question}
-        </h3>
-        {question.code && <QuestionCode code={question.code} label={question.codeLabel} />}
-
-        <ChoiceList
-          key={question.id}
-          question={question}
-          selected={selected}
-          revealed={revealed}
-          answerIsFinal={!isMock}
-          onSelect={(choice) => onAnswer(question.id, choice)}
-        />
-
-        <AnswerResult question={question} selected={selected} revealed={revealed} heading="h4" />
-      </Surface>
-
-      <Button
-        variant={isLast ? 'primary' : 'secondary'}
-        className="mt-4 w-full"
-        onClick={requestFinish}
+      <Columns
+        aside={
+          <PlayPanel session={session} now={now} onGoTo={onGoTo} finishButton={finishButton} />
+        }
       >
-        {isMock ? '제출하기' : '끝내고 결과 보기'}
-      </Button>
+        <Surface>
+          <div className="flex items-start justify-between gap-4">
+            <ItemMeta item={question} />
+            {/* 버튼의 누르는 영역이 커서 지문이 밀려나지 않게, 넘치는 만큼 아래로 겹쳐 둔다 */}
+            <div className="relative -mb-4 shrink-0">
+              <BookmarkButton
+                pressed={bookmarks.includes(question.id)}
+                onToggle={() => onToggleBookmark(question.id)}
+              />
+            </div>
+          </div>
 
-      <Surface className="mt-4">
-        <QuestionNav session={session} onGoTo={onGoTo} />
-      </Surface>
+          <h3
+            ref={questionRef}
+            tabIndex={-1}
+            className="mt-2 max-w-[44rem] scroll-mt-48 text-title-4 font-semibold whitespace-pre-wrap outline-none sm:scroll-mt-32 lg:text-title-3"
+          >
+            {question.question}
+          </h3>
+          {question.code && <QuestionCode code={question.code} label={question.codeLabel} />}
+
+          <ChoiceList
+            key={question.id}
+            question={question}
+            selected={selected}
+            revealed={revealed}
+            answerIsFinal={!isMock}
+            onSelect={(choice) => onAnswer(question.id, choice)}
+          />
+
+          <div className="max-w-[44rem]">
+            <AnswerResult
+              question={question}
+              selected={selected}
+              revealed={revealed}
+              heading="h4"
+            />
+          </div>
+        </Surface>
+
+        <div className="mt-4 lg:hidden">{finishButton}</div>
+        <div className="mt-6 flex justify-between gap-3 max-lg:hidden">{moveButtons}</div>
+      </Columns>
 
       {confirming === 'submit' && (
         <ConfirmDialog
@@ -141,19 +176,10 @@ export function PlayScreen({
         />
       )}
 
-      {/* 마지막 문제에서도 '다음' 자리에 제출 버튼을 두지 않는다. 연달아 누르다 제출되지 않게 한다 */}
-      <BottomBar className="grid grid-cols-2 gap-2">
-        <Button disabled={currentIndex === 0} onClick={() => onGoTo(currentIndex - 1)}>
-          이전
-        </Button>
-        <Button
-          variant={isLast ? 'secondary' : 'primary'}
-          disabled={isLast}
-          onClick={() => onGoTo(currentIndex + 1)}
-        >
-          다음
-        </Button>
-      </BottomBar>
+      {/* 좁은 화면의 막대는 번호판보다 뒤에 두어야 막대 높이만큼의 빈 자리가 화면 맨 끝에 생긴다 */}
+      <div className="lg:hidden">
+        <BottomBar className="grid grid-cols-2 gap-2">{moveButtons}</BottomBar>
+      </div>
     </section>
   )
 }
