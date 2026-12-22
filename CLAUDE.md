@@ -22,10 +22,16 @@ npm run build      # 타입 검사 + 빌드
 ## 폴더
 
 ```
-src/data/   시험 설정과 기본 문제 데이터(JSON)
-src/lib/    타입, 검증, 저장소, 병합·필터, 채점 (화면과 분리된 순수 로직)
-src/        화면 (App.tsx와 탭별 컴포넌트)
+src/data/        시험 설정과 기본 문제 데이터(JSON)
+src/lib/         타입, 검증, 저장소, 병합·필터, 채점, CBT 세션 규칙 (화면과 분리된 순수 로직)
+src/hooks/       학습 기록·문제 목록·시계 훅 (여러 탭이 함께 쓴다)
+src/components/  여러 탭이 함께 쓰는 작은 부품 (버튼, 선택 묶음, 확인창 등)
+src/features/    탭별 화면 (written = 필기 CBT)
+src/App.tsx      탭 틀
 ```
+
+- 규칙(답 바꾸기, 해설 공개 시점, 채점 대상, 기록 반영 등)은 `src/lib/`의 함수에만 두고 화면에서 다시 구현하지 않습니다.
+- 학습 기록은 `useProgress`, 문제 목록은 `useStudyItems`로만 읽고 씁니다. 화면마다 따로 localStorage를 읽으면 서로의 저장을 덮어씁니다.
 
 ## 데이터 규칙
 

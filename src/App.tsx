@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { WrittenTab } from './features/written/WrittenTab'
 import { examConfig } from './lib/examConfig'
 import { builtinItems, itemsOfType } from './lib/questionBank'
 
@@ -11,18 +12,16 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id']
 
-/** 화면은 다음 단계에서 만든다. 지금은 탭 틀과 데이터가 읽히는지만 보여 준다 */
+/** 탭 틀. 필기 말고 나머지 탭의 화면은 다음 단계에서 만든다 */
 export default function App() {
   const [tab, setTab] = useState<TabId>('written')
 
-  const counts: Record<TabId, number | null> = {
-    written: itemsOfType(builtinItems, 'written').length,
+  const counts: Record<Exclude<TabId, 'written'>, number | null> = {
     code: itemsOfType(builtinItems, 'code').length,
     card: itemsOfType(builtinItems, 'card').length,
     import: null,
   }
   const current = TABS.find((t) => t.id === tab)!
-  const count = counts[tab]
 
   return (
     <div className="mx-auto min-h-dvh max-w-3xl px-4 pb-16">
@@ -40,11 +39,13 @@ export default function App() {
           {TABS.map((t) => (
             <button
               key={t.id}
+              id={`tab-${t.id}`}
               role="tab"
               type="button"
               aria-selected={tab === t.id}
+              aria-controls={tab === t.id ? `panel-${t.id}` : undefined}
               onClick={() => setTab(t.id)}
-              className={`-mb-px shrink-0 border-b-2 px-3 py-3 text-base font-medium whitespace-nowrap ${
+              className={`-mb-px shrink-0 border-b-2 px-3 py-3 text-base font-medium whitespace-nowrap -outline-offset-2 ${
                 tab === t.id
                   ? 'border-zinc-900 text-zinc-900'
                   : 'border-transparent text-zinc-500 hover:text-zinc-800'
@@ -57,12 +58,25 @@ export default function App() {
       </nav>
 
       <main className="pt-8">
-        <h2 className="text-xl font-semibold">{current.label}</h2>
-        <p className="mt-2 text-zinc-600">
-          {count === null
-            ? '이 화면은 다음 단계에서 만듭니다.'
-            : `기본 문제 ${count}개를 읽었습니다. 이 화면은 다음 단계에서 만듭니다.`}
-        </p>
+        {/* 다른 탭을 보고 와도 풀던 문제가 남아 있도록 필기 화면은 숨기기만 한다 */}
+        <div
+          role="tabpanel"
+          id="panel-written"
+          aria-labelledby="tab-written"
+          hidden={tab !== 'written'}
+        >
+          <WrittenTab />
+        </div>
+        {tab !== 'written' && (
+          <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+            <h2 className="text-xl font-semibold">{current.label}</h2>
+            <p className="mt-2 text-zinc-600">
+              {counts[tab] === null
+                ? '이 화면은 다음 단계에서 만듭니다.'
+                : `기본 문제 ${counts[tab]}개를 읽었습니다. 이 화면은 다음 단계에서 만듭니다.`}
+            </p>
+          </div>
+        )}
       </main>
     </div>
   )
