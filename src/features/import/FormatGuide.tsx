@@ -22,6 +22,8 @@ const COMMON_FIELDS: Field[] = [
 const TYPE_FIELDS: Record<ItemType, Field[]> = {
   written: [
     ['question', '문제 글입니다.'],
+    ['code', '(선택) 문제에 딸린 코드·SQL·표입니다. 한 줄씩 배열로 적습니다.'],
+    ['codeLabel', '(선택) 코드 상자 위에 붙는 이름입니다. 예: "C", "SQL"'],
     ['choices', '선지 4개입니다. 오답 선지에는 틀린 이유(why)를 적습니다.'],
     ['answer', '정답 번호입니다. 1부터 4까지 숫자로 적습니다.'],
     ['explanation', '해설입니다.'],

@@ -121,6 +121,17 @@ describe('validateItems', () => {
     expect(fieldsOf([{ ...written, answer: 0 }])).toContain('answer')
   })
 
+  it('필기 문제에 코드와 코드 이름을 붙일 수 있다', () => {
+    const withCode = { ...written, code: ['SELECT 1;'], codeLabel: 'SQL' }
+    expect(fieldsOf([withCode])).toEqual([])
+  })
+
+  it('필기 문제의 코드가 줄 배열이 아니거나 이름이 비면 거른다', () => {
+    expect(fieldsOf([{ ...written, code: 'SELECT 1;' }])).toEqual(['code'])
+    expect(fieldsOf([{ ...written, code: [] }])).toEqual(['code'])
+    expect(fieldsOf([{ ...written, code: ['a'], codeLabel: ' ' }])).toEqual(['codeLabel'])
+  })
+
   it('오답 선지에 이유가 없으면 거른다', () => {
     const choices = [{ text: '가' }, ...written.choices.slice(1)]
     expect(fieldsOf([{ ...written, choices }])).toEqual(['choices[0].why'])

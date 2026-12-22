@@ -2,6 +2,7 @@ import { ItemMeta } from '../../components/ItemMeta'
 import type { AnswerSheet } from '../../lib/scoring'
 import type { WrittenQuestion } from '../../lib/types'
 import { ChoiceFeedback, choiceBorder } from './ChoiceFeedback'
+import { QuestionCode } from './QuestionCode'
 
 interface WrongQuestionListProps {
   questions: WrittenQuestion[]
@@ -18,6 +19,7 @@ export function WrongQuestionList({ questions, answers }: WrongQuestionListProps
           <li key={question.id} className="py-8">
             <ItemMeta item={question} />
             <h4 className="mt-2 text-lg font-semibold whitespace-pre-wrap">{question.question}</h4>
+            {question.code && <QuestionCode code={question.code} label={question.codeLabel} />}
             <p className="mt-2">
               <span className="font-semibold text-red-700">
                 {selected === undefined ? '풀지 않은 문제' : `내가 고른 답 ${selected}번`}

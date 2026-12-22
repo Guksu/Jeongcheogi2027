@@ -35,6 +35,10 @@ export interface Choice {
 export interface WrittenQuestion extends BaseItem {
   type: 'written'
   question: string
+  /** 문제에 딸린 코드·SQL·표 (한 줄씩). 고정폭 상자로 보여 준다 */
+  code?: string[]
+  /** 코드 상자 위에 붙는 이름. 예: "C", "SQL", "주문 테이블" */
+  codeLabel?: string
   /** 선지 4개 */
   choices: Choice[]
   /** 정답 번호 (1~4) */

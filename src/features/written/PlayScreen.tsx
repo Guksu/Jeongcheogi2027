@@ -9,6 +9,7 @@ import type { QuizSession } from '../../lib/quizSession'
 import { ChoiceList } from './ChoiceList'
 import { PlayHeader } from './PlayHeader'
 import { QuestionNav } from './QuestionNav'
+import { QuestionCode } from './QuestionCode'
 
 interface PlayScreenProps {
   session: QuizSession
@@ -87,6 +88,7 @@ export function PlayScreen({
       >
         {question.question}
       </h3>
+      {question.code && <QuestionCode code={question.code} label={question.codeLabel} />}
 
       <ChoiceList
         key={question.id}

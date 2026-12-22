@@ -77,6 +77,14 @@ function checkWritten(item: Obj, report: Report): void {
   requireText(item, 'question', report)
   requireText(item, 'explanation', report)
 
+  const code = item.code
+  if (code !== undefined) {
+    const ok = Array.isArray(code) && code.length > 0 && code.every((l) => typeof l === 'string')
+    if (!ok) report('code', '적는다면 코드를 한 줄씩 담은 문자열 배열이어야 합니다.')
+  }
+  if (item.codeLabel !== undefined && !isText(item.codeLabel)) {
+    report('codeLabel', '적는다면 빈 값이 아닌 문자열이어야 합니다.')
+  }
   const answer = item.answer
   const answerOk = isPositiveInt(answer) && answer <= 4
   if (!answerOk) report('answer', '정답 번호는 1~4의 정수여야 합니다.')
