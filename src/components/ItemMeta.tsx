@@ -7,12 +7,12 @@ export function ItemMeta({ item }: { item: BaseItem }) {
     item.sourceType === 'past' ? `기출 ${formatExamYear(item.examYear)}`.trim() : '예상 문제'
 
   return (
-    <div className="text-sm text-zinc-600">
+    <div className="text-sm text-ink-mute">
       <p>
-        <span className="font-semibold text-zinc-900">{source}</span>
+        <span className="font-semibold text-ink-sub">{source}</span>
         {` · ${subjectName(item.subject)} · ${item.topic}`}
       </p>
-      {item.deletedIn2027 && <p className="font-semibold text-zinc-900">2027 개편 제외</p>}
+      {item.deletedIn2027 && <p className="font-semibold text-ink-sub">2027 개편 제외</p>}
       {item.legacySubject && <p>기출 당시 과목: {item.legacySubject}</p>}
     </div>
   )

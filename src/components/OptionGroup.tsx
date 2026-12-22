@@ -27,7 +27,7 @@ export function OptionGroup<T extends string>({
         {options.map((option) => (
           <label
             key={option.value}
-            className="relative flex min-h-11 cursor-pointer items-center rounded-lg border border-zinc-300 bg-white px-4 py-2 text-zinc-600 hover:border-zinc-500 has-checked:border-zinc-900 has-checked:font-semibold has-checked:text-zinc-900 has-checked:inset-ring has-checked:inset-ring-zinc-900 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-zinc-900"
+            className="relative flex min-h-11 cursor-pointer items-center rounded-full bg-fill-strong px-4 py-2 text-ink-sub hover:text-ink has-checked:bg-ink has-checked:font-semibold has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
           >
             <input
               type="radio"

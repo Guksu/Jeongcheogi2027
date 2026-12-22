@@ -22,7 +22,7 @@ export function AnswerResult({
       <div role="status">
         {revealed && (
           <p
-            className={`mt-6 text-lg font-semibold ${isCorrect ? 'text-green-700' : 'text-red-700'}`}
+            className={`mt-6 text-lg font-bold ${isCorrect ? 'text-good' : 'text-bad'}`}
           >
             {isCorrect ? '정답입니다.' : '오답입니다.'} 정답은 {question.answer}번입니다.
           </p>

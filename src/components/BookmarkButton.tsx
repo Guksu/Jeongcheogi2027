@@ -9,8 +9,8 @@ export function BookmarkButton({ pressed, onToggle }: BookmarkButtonProps) {
       type="button"
       aria-pressed={pressed}
       onClick={onToggle}
-      className={`-mt-2 -mr-2 flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-sm hover:text-zinc-900 ${
-        pressed ? 'font-semibold text-zinc-900' : 'text-zinc-600'
+      className={`-mt-2 -mr-2 flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-sm hover:text-ink ${
+        pressed ? 'font-semibold text-ink' : 'text-ink-sub'
       }`}
     >
       <svg

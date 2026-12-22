@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import type { KeyboardEvent } from 'react'
 import type { WrittenQuestion } from '../lib/types'
-import { ChoiceFeedback, choiceBorder } from './ChoiceFeedback'
+import { ChoiceFeedback, choiceTone } from './ChoiceFeedback'
 
 interface ChoiceListProps {
   question: WrittenQuestion
@@ -55,16 +55,16 @@ export function ChoiceList({
         {question.choices.map((choice, i) => {
           const number = i + 1
           const isMine = selected === number
-          const border = revealed
-            ? choiceBorder({ question, number, selected })
+          const tone = revealed
+            ? choiceTone({ question, number, selected })
             : isMine
-              ? 'border-zinc-900 inset-ring inset-ring-zinc-900'
-              : 'border-zinc-300 hover:border-zinc-500'
+              ? 'border-accent bg-accent-soft inset-ring inset-ring-accent'
+              : 'border-transparent bg-fill hover:bg-fill-strong'
 
           return (
             <div
               key={number}
-              className={`rounded-lg border bg-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-zinc-900 ${border}`}
+              className={`rounded-xl border has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${tone}`}
             >
               <label
                 className={`relative flex min-h-12 items-start gap-3 px-4 py-3 ${
@@ -80,7 +80,7 @@ export function ChoiceList({
                   aria-disabled={revealed || undefined}
                   aria-describedby={revealed ? `${id}-${number}` : undefined}
                   onChange={() => onSelect(number)}
-                  className="mt-1.5 size-4 shrink-0 accent-zinc-900 outline-none"
+                  className="mt-1.5 size-4 shrink-0 accent-accent outline-none"
                 />
                 <span className={`min-w-0 whitespace-pre-wrap ${isMine ? 'font-semibold' : ''}`}>
                   {number}. {choice.text}

@@ -23,13 +23,13 @@ export function DisclosureButton({
       aria-expanded={open}
       aria-controls={open ? controls : undefined}
       onClick={onToggle}
-      className={`flex scroll-mb-[calc(var(--bar)+1rem)] items-center justify-center gap-1 whitespace-nowrap ${className}`}
+      className={`flex scroll-mb-[calc(var(--bar,0px)+1rem)] items-center justify-center gap-1 whitespace-nowrap ${className}`}
     >
       {children}
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
-        className={`size-5 shrink-0 text-zinc-500 ${open ? 'rotate-180' : ''}`}
+        className={`size-5 shrink-0 text-ink-mute ${open ? 'rotate-180' : ''}`}
         fill="none"
         stroke="currentColor"
         strokeWidth="1.75"
