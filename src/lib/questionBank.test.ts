@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import {
-  builtinItems,
-  combineItems,
-  DEFAULT_FILTER,
-  filterItems,
-  itemsOfType,
-  mergeItems,
-} from './questionBank'
-import type { Flashcard, StudyItem } from './types'
+import { builtinItems, combineItems } from './builtinItems'
+import { builtinWritten, combineWritten } from './builtinWritten'
+import { DEFAULT_FILTER, filterItems, itemsOfType, mergeItems } from './questionBank'
+import type { Flashcard, StudyItem, WrittenQuestion } from './types'
 
 function card(id: string, overrides: Partial<Flashcard> = {}): Flashcard {
   return {
@@ -68,6 +63,35 @@ describe('combineItems', () => {
     const all = combineItems([{ ...builtinCard, answer: '고친 정답' }])
     expect(all).toHaveLength(builtinItems.length)
     expect(itemsOfType(all, 'card')[0].answer).toBe('고친 정답')
+  })
+})
+
+describe('combineWritten', () => {
+  const sample = builtinWritten[0]
+  const added: WrittenQuestion = { ...sample, id: 'new-written-1' }
+
+  it('기본 필기 문제만 있으면 전체 목록의 필기 문제와 같다', () => {
+    expect(combineWritten([])).toEqual(itemsOfType(combineItems([]), 'written'))
+    expect(combineWritten([])).toHaveLength(builtinWritten.length)
+  })
+
+  it('임포트한 문제가 섞여도 전체 목록에서 필기 문제만 고른 것과 같다', () => {
+    const imported: StudyItem[] = [
+      card('new-card-1'),
+      added,
+      { ...sample, explanation: '고친 해설' },
+    ]
+    const written = combineWritten(imported)
+    expect(written).toEqual(itemsOfType(combineItems(imported), 'written'))
+    expect(written[0].explanation).toBe('고친 해설')
+    expect(written.at(-1)?.id).toBe('new-written-1')
+  })
+
+  it('기본 필기 문제와 id가 같은 다른 종류의 문제를 넣으면 그 필기 문제는 빠진다', () => {
+    const imported: StudyItem[] = [card(sample.id)]
+    const written = combineWritten(imported)
+    expect(written).toEqual(itemsOfType(combineItems(imported), 'written'))
+    expect(written.map((question) => question.id)).not.toContain(sample.id)
   })
 })
 

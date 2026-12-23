@@ -1,14 +1,10 @@
-import writtenData from '../data/written_questions.json'
-import codeData from '../data/practical_code.json'
-import cardData from '../data/practical_cards.json'
-import type { CodeProblem, Flashcard, ItemType, SourceType, StudyItem, WrittenQuestion } from './types'
+import type { ItemType, SourceType, StudyItem } from './types'
 
-/** 앱에 기본으로 들어 있는 문제 */
-export const builtinItems: StudyItem[] = [
-  ...(writtenData as WrittenQuestion[]),
-  ...(codeData as CodeProblem[]),
-  ...(cardData as Flashcard[]),
-]
+/*
+ * 문제 목록을 다루는 규칙(합치기·거르기·종류별로 고르기)만 둔다.
+ * 기본 문제 데이터는 builtinWritten.ts(필기)와 builtinItems.ts(전체)에 있다.
+ * 이 파일이 데이터를 불러오면 첫 화면이 카드·코드 문제까지 함께 받게 된다.
+ */
 
 /** 같은 id가 이미 있을 때: 새 것으로 덮어쓰기 / 기존 것을 두고 건너뛰기 */
 export type MergeMode = 'overwrite' | 'skip'
@@ -51,11 +47,6 @@ export function mergeItems(
     }
   }
   return { merged, added, updated, skipped }
-}
-
-/** 기본 문제 + 임포트한 문제. 같은 id면 임포트한 것이 이긴다 */
-export function combineItems(imported: StudyItem[]): StudyItem[] {
-  return mergeItems(builtinItems, imported, 'overwrite').merged
 }
 
 export interface ItemFilter {

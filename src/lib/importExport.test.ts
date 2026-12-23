@@ -15,7 +15,7 @@ import {
   serializeItems,
   type ImportPreview,
 } from './importExport'
-import { builtinItems } from './questionBank'
+import { builtinItems } from './builtinItems'
 import { EMPTY_PROGRESS, type Progress } from './storage'
 import type { CodeProblem, Flashcard, StudyItem, WrittenQuestion } from './types'
 import { validateJsonText } from './validate'

@@ -10,7 +10,7 @@ export default defineConfig(({ command, isPreview }) => ({
   base: command === 'build' || isPreview ? PAGES_BASE : '/',
   plugins: [react(), tailwindcss()],
   build: {
-    // 문제와 개념 데이터(JSON)가 한 묶음에 함께 들어가 기본 기준(500kB)을 넘는다
+    // 첫 화면 묶음에 개념 글과 필기 문제(JSON)가 들어가 기본 기준(500kB)을 넘는다. 카드·코드 문제는 따로 받는다
     chunkSizeWarningLimit: 1200,
   },
   test: {

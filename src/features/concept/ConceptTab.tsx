@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
+import { lazyScreen } from '../../components/lazyScreen'
 import { useProgress } from '../../hooks/useProgress'
-import { useStudyItems } from '../../hooks/useStudyItems'
 import { useToday } from '../../hooks/useToday'
+import { useWrittenItems } from '../../hooks/useWrittenItems'
 import { applyCheckAnswer, builtinConcepts, findConcept, nextUnread } from '../../lib/concepts'
 import { examConfig } from '../../lib/examConfig'
 import { examSchedule } from '../../lib/examSchedule'
@@ -18,7 +19,6 @@ import type { DayPlan } from '../../lib/roadmap'
 import { toggleId } from '../../lib/storage'
 import type { Concept, WrittenQuestion } from '../../lib/types'
 import { ConceptListScreen } from './ConceptListScreen'
-import { ConceptReadScreen } from './ConceptReadScreen'
 import { ConceptViewNav } from './ConceptViewNav'
 import type { ConceptView } from './ConceptViewNav'
 import { DayQuizScreen } from './DayQuizScreen'
@@ -27,6 +27,15 @@ import { ReviewScreen } from './ReviewScreen'
 import { RoadmapScreen } from './RoadmapScreen'
 import { TodayScreen } from './TodayScreen'
 import { unitKey } from './unitKey'
+
+/** 읽기 화면은 카드·코드 문제까지 쓰므로 첫 화면과 따로 받는다 */
+const read = lazyScreen(
+  () => import('./ConceptReadWithItems').then((module) => module.ConceptReadWithItems),
+  'haeyo',
+)
+const ConceptRead = read.Screen
+/** 읽기 화면을 미리 받아 둔다 */
+export const preloadConceptRead = read.preload
 
 /** 세 화면 위에 여는 집중 화면. 복습할 개념과 풀 문제는 시작할 때 정해 두어 도중에 바뀌지 않는다 */
 type Activity =
@@ -45,7 +54,8 @@ const EXIT_LABELS: Record<ConceptView, { back: string; short: string; finish: st
 
 /** 개념 탭. 오늘 공부·로드맵·전체 개념·시험 일정을 오가고, 읽기·복습·문제 풀이는 그 위에 연다 */
 export function ConceptTab() {
-  const { items } = useStudyItems()
+  // 오늘 공부·로드맵·오늘의 문제는 필기 문제만 쓴다
+  const items = useWrittenItems()
   const { progress, saveFailed, updateProgress } = useProgress()
   const today = useToday()
   const readIds = progress.readConceptIds
@@ -192,11 +202,10 @@ export function ConceptTab() {
     return (
       concept && (
         // key를 바꿔 개념마다 고른 답과 펼친 정답을 처음 상태로 시작한다
-        <ConceptReadScreen
+        <ConceptRead
           key={concept.id}
           concept={concept}
           concepts={builtinConcepts}
-          items={items}
           readIds={readIds}
           page={page}
           onPageChange={setPage}

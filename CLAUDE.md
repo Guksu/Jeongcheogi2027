@@ -37,10 +37,15 @@ src/components/  여러 탭이 함께 쓰는 작은 부품 (버튼, 흰 면, 화
 src/features/    탭별 화면 (concept = 개념, written = 필기 CBT, code = 코드 트레이서, card = 플래시카드, import = 문제 추가·백업)
 src/App.tsx      탭 틀
 public/          아이콘, 앱 정보 파일(manifest)
+docs/            README에 넣은 화면 그림
 ```
 
 - 규칙(답 바꾸기, 해설 공개 시점, 채점 대상, 기록 반영 등)은 `src/lib/`의 함수에만 두고 화면에서 다시 구현하지 않습니다.
-- 학습 기록은 `useProgress`, 문제 목록은 `useStudyItems`로만 읽고 씁니다. 화면마다 따로 localStorage를 읽으면 서로의 저장을 덮어씁니다.
+- 학습 기록은 `useProgress`, 문제 목록은 `useStudyItems`(전체)나 `useWrittenItems`(필기만)로만 읽고 씁니다. 화면마다 따로 localStorage를 읽으면 서로의 저장을 덮어씁니다.
+- 첫 화면(개념 탭의 오늘 공부·로드맵·목록)만 처음부터 받고, 나머지 탭과 개념 읽기 화면은 `lazyScreen`(`src/components/lazyScreen.tsx`)으로 따로 받습니다. 첫 화면이 뜬 뒤 한가할 때 모두 미리 받아 둡니다.
+  - 처음부터 받는 데이터는 개념 글과 필기 문제입니다. 카드·코드 문제(`src/lib/builtinItems.ts`, `useStudyItems`)는 따로 받는 화면에서만 불러옵니다. 처음부터 뜨는 화면에서 불러오면 첫 화면이 다시 무거워집니다(`src/lib/bundle.test.ts`가 확인합니다).
+  - `src/lib/questionBank.ts`에는 규칙만 두고 데이터를 불러오지 않습니다. 필기 문제는 `builtinWritten.ts`, 전체는 `builtinItems.ts`입니다.
+  - 탭 화면은 처음 열 때 그리고, 그 뒤에는 숨기기만 합니다(풀던 문제가 남아 있게).
 
 ## 데이터 규칙
 

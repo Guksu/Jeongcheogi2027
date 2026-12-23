@@ -1,16 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { flushSync } from 'react-dom'
+import { lazyScreen } from './components/lazyScreen'
 import { ProgressBar } from './components/ProgressBar'
-import { CardTab } from './features/card/CardTab'
-import { CodeTab } from './features/code/CodeTab'
-import { ConceptTab } from './features/concept/ConceptTab'
-import { ImportTab } from './features/import/ImportTab'
-import { WrittenTab } from './features/written/WrittenTab'
+import { ConceptTab, preloadConceptRead } from './features/concept/ConceptTab'
 import { ImmersiveContext } from './hooks/useImmersive'
 import { useProgress } from './hooks/useProgress'
 import { builtinConcepts } from './lib/concepts'
 import { examConfig } from './lib/examConfig'
+
+// 첫 화면(개념 탭)만 처음부터 받고, 나머지 탭은 따로 받는다. 카드·코드 문제 데이터도 이 탭들과 함께 온다
+const written = lazyScreen(
+  () => import('./features/written/WrittenTab').then((module) => module.WrittenTab),
+  'hapnida',
+)
+const code = lazyScreen(
+  () => import('./features/code/CodeTab').then((module) => module.CodeTab),
+  'hapnida',
+)
+const card = lazyScreen(
+  () => import('./features/card/CardTab').then((module) => module.CardTab),
+  'hapnida',
+)
+const importer = lazyScreen(
+  () => import('./features/import/ImportTab').then((module) => module.ImportTab),
+  'hapnida',
+)
+
+/** 첫 화면이 뜬 뒤 미리 받아 둘 것. 바로 이어서 열 만한 순서대로 */
+const PRELOADS = [preloadConceptRead, written.preload, card.preload, code.preload, importer.preload]
 
 /** shortLabel은 좁은 화면에서 보여 줄 이름. label에 들어 있는 낱말만 쓴다. icon은 24×24 선 그림의 경로 */
 const TABS = [
@@ -26,28 +44,28 @@ const TABS = [
     label: '필기 CBT',
     shortLabel: '필기',
     icon: 'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 12l3 3 5-6',
-    Screen: WrittenTab,
+    Screen: written.Screen,
   },
   {
     id: 'code',
     label: '코드 트레이서',
     shortLabel: '코드',
     icon: 'M7.5 7l-5 5 5 5M16.5 7l5 5-5 5M13.5 5l-3 14',
-    Screen: CodeTab,
+    Screen: code.Screen,
   },
   {
     id: 'card',
     label: '플래시카드',
     shortLabel: '카드',
     icon: 'M5 8h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM7 4h12a2 2 0 0 1 2 2v10',
-    Screen: CardTab,
+    Screen: card.Screen,
   },
   {
     id: 'import',
     label: '문제 추가',
     shortLabel: '문제 추가',
     icon: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 8v8M8 12h8',
-    Screen: ImportTab,
+    Screen: importer.Screen,
   },
 ] as const
 
@@ -59,6 +77,8 @@ const CONTAINER = 'mx-auto max-w-3xl px-page lg:max-w-[75rem] lg:px-8'
 /** 탭 틀 */
 export default function App() {
   const [tab, setTab] = useState<TabId>('concept')
+  /** 한 번이라도 연 탭. 열기 전에는 그리지 않고, 연 뒤에는 숨기기만 한다 */
+  const [opened, setOpened] = useState<ReadonlySet<TabId>>(() => new Set<TabId>(['concept']))
   /** 탭마다 들어와 있는 몰입 요청 수 */
   const [requests, setRequests] = useState<Partial<Record<TabId, number>>>({})
   const scrollTops = useRef<Partial<Record<TabId, number>>>({})
@@ -75,6 +95,17 @@ export default function App() {
     before.current = { tab, immersive }
   }, [tab, immersive])
 
+  // 첫 화면을 그린 뒤 나머지 화면을 미리 받아 둔다. 탭을 처음 눌러도 기다리지 않고, 그 뒤 연결이 끊겨도 열린다
+  useEffect(() => {
+    const preloadAll = () => PRELOADS.forEach((preload) => preload())
+    if ('requestIdleCallback' in window) {
+      const handle = window.requestIdleCallback(preloadAll, { timeout: 3000 })
+      return () => window.cancelIdleCallback(handle)
+    }
+    const timer = setTimeout(preloadAll, 1000)
+    return () => clearTimeout(timer)
+  }, [])
+
   const changeRequests = useCallback((id: TabId, by: 1 | -1) => {
     setRequests((current) => ({ ...current, [id]: (current[id] ?? 0) + by }))
   }, [])
@@ -85,7 +116,10 @@ export default function App() {
     // 방금 나타난 탭 줄을 연달아 누른 손가락이 건드려 다른 탭으로 넘어가지 않게 한다
     if (tabsShownAt.current !== null && performance.now() - tabsShownAt.current < 400) return
     scrollTops.current[tab] = window.scrollY
-    flushSync(() => setTab(id))
+    flushSync(() => {
+      setTab(id)
+      setOpened((current) => (current.has(id) ? current : new Set(current).add(id)))
+    })
     window.scrollTo({ top: scrollTops.current[id] ?? 0, behavior: 'instant' })
   }
 
@@ -158,10 +192,10 @@ export default function App() {
             과목 구성은 출제기준 원문과 아직 대조하지 않았습니다.
           </p>
         )}
-        {/* 다른 탭을 보고 와도 풀던 문제와 붙여 넣은 글이 남아 있도록 화면을 숨기기만 한다 */}
+        {/* 다른 탭을 보고 와도 풀던 문제와 붙여 넣은 글이 남아 있도록, 한 번 연 화면은 숨기기만 한다 */}
         {TABS.map(({ id, Screen }) => (
           <TabPanel key={id} id={id} selected={tab === id} onImmersiveChange={changeRequests}>
-            <Screen />
+            {opened.has(id) && <Screen />}
           </TabPanel>
         ))}
       </main>

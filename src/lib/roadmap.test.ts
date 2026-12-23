@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { builtinConcepts, orderConcepts } from './concepts'
 import { examConfig } from './examConfig'
-import { builtinItems } from './questionBank'
+import { builtinItems } from './builtinItems'
 import {
   addDays,
   buildRoadmap,

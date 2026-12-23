@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { examConfig } from './examConfig'
-import { builtinItems } from './questionBank'
+import { builtinItems } from './builtinItems'
 import { validateItems, validateJsonText } from './validate'
 
 const written = {

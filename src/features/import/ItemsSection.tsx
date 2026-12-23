@@ -13,7 +13,7 @@ import {
   removeImportedItems,
   serializeItems,
 } from '../../lib/importExport'
-import { combineItems } from '../../lib/questionBank'
+import { combineItems } from '../../lib/builtinItems'
 import type { ItemType } from '../../lib/types'
 import { ActionStatus } from './ActionStatus'
 import { ItemRow, RemovedRow } from './ItemRow'

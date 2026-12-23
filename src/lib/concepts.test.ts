@@ -18,7 +18,7 @@ import {
   uncoveredTopics,
 } from './concepts'
 import { examConfig } from './examConfig'
-import { builtinItems } from './questionBank'
+import { builtinItems } from './builtinItems'
 import { stepHeight, stepRoom } from './stepHeight'
 import { EMPTY_PROGRESS, type Progress } from './storage'
 import type {

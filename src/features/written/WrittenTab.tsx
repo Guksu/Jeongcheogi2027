@@ -1,8 +1,8 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useProgress } from '../../hooks/useProgress'
-import { useStudyItems } from '../../hooks/useStudyItems'
+import { useWrittenItems } from '../../hooks/useWrittenItems'
 import { examConfig } from '../../lib/examConfig'
-import { DEFAULT_FILTER, itemsOfType } from '../../lib/questionBank'
+import { DEFAULT_FILTER } from '../../lib/questionBank'
 import {
   answerQuestion,
   applyResultToProgress,
@@ -21,9 +21,8 @@ import type { QuizSettings } from './SetupScreen'
 
 /** 필기 CBT 탭. 세션이 없으면 준비, 푸는 중이면 풀이, 끝났으면 결과 화면을 보여 준다 */
 export function WrittenTab() {
-  const { items } = useStudyItems()
+  const questions = useWrittenItems()
   const { progress, saveFailed, updateProgress } = useProgress()
-  const questions = useMemo(() => itemsOfType(items, 'written'), [items])
 
   const [settings, setSettings] = useState<QuizSettings>({
     filter: DEFAULT_FILTER,

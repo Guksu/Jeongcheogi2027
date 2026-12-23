@@ -11,7 +11,7 @@ import {
   toggleId,
   type KeyValueStore,
 } from './storage'
-import { builtinItems } from './questionBank'
+import { builtinItems } from './builtinItems'
 
 /** localStorage를 흉내 내는 가짜 저장소 */
 function fakeStore(initial: Record<string, string> = {}): KeyValueStore & { data: Map<string, string> } {
