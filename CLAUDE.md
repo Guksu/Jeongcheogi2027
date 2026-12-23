@@ -19,6 +19,14 @@ npm run typecheck  # 타입 검사
 npm run build      # 타입 검사 + 빌드
 ```
 
+## 배포
+
+- 주소: `https://guksu.github.io/Jeongcheogi2027/` (GitHub Pages). main에 푸시하면 `.github/workflows/deploy.yml`이 테스트와 빌드를 돌리고, 통과한 것만 올립니다.
+- 빌드와 빌드 결과 미리보기(`npm run preview`)에서만 `vite.config.ts`의 `base`가 `/Jeongcheogi2027/`입니다. 개발 서버는 `/` 그대로입니다. 그림·파일 주소를 코드에 `/`로 시작하게 적지 않습니다(`index.html`의 주소는 Vite가 바꿔 줍니다). `public/manifest.webmanifest` 안의 주소는 상대 경로로 둡니다.
+- 학습 기록(localStorage)은 주소와 기기에 묶입니다. 주소를 바꾸면 기록이 따라오지 않으므로 바꾸지 않습니다. `guksu.github.io`의 다른 사이트와 저장 공간을 함께 쓰므로 키 접두사 `jcg2027:v1:`를 지키고, 저장 공간을 통째로 지우는 코드(`localStorage.clear()`)를 쓰지 않습니다.
+- 검색에 잡히지 않게 `index.html`에 `noindex`를 둡니다. 하위 경로의 `robots.txt`는 검색 엔진이 읽지 않아 두지 않습니다.
+- 휴대폰 홈 화면에 추가하면 주소창 없이 열립니다(`manifest.webmanifest`, `public/`의 아이콘). 오프라인 저장(서비스 워커)은 넣지 않았습니다.
+
 ## 폴더
 
 ```
@@ -28,6 +36,7 @@ src/hooks/       학습 기록·문제 목록·시계·오늘 날짜·집중 화
 src/components/  여러 탭이 함께 쓰는 작은 부품 (버튼, 흰 면, 화면·구역 제목, 옆 칸 틀, 아래 고정 막대, 진행 막대, 선택 묶음, 확인창 등)
 src/features/    탭별 화면 (concept = 개념, written = 필기 CBT, code = 코드 트레이서, card = 플래시카드, import = 문제 추가·백업)
 src/App.tsx      탭 틀
+public/          아이콘, 앱 정보 파일(manifest)
 ```
 
 - 규칙(답 바꾸기, 해설 공개 시점, 채점 대상, 기록 반영 등)은 `src/lib/`의 함수에만 두고 화면에서 다시 구현하지 않습니다.
